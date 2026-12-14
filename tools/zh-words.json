@@ -4,489 +4,559 @@
   "pinyin": "xiàngqí",
   "ru": "сянци́",
   "file": "audio/zh/xia4ngqi2.mp3",
-  "note": ""
+  "note": "",
+  "tts": "象棋。"
  },
  {
   "word": "楚河",
   "pinyin": "chǔ hé",
   "ru": "чу хэ",
   "file": "audio/zh/chu3-he2.mp3",
-  "note": ""
+  "note": "",
+  "tts": "楚河。"
  },
  {
   "word": "漢界",
   "pinyin": "hàn jiè",
   "ru": "хань цзе",
   "file": "audio/zh/ha4n-jie4.mp3",
-  "note": ""
+  "note": "",
+  "tts": "汉界。"
  },
  {
   "word": "楚河 漢界",
   "pinyin": "chǔ hé hàn jiè",
   "ru": "чу хэ хань цзе",
   "file": "audio/zh/chu3-he2-ha4n-jie4.mp3",
-  "note": ""
+  "note": "",
+  "tts": "楚河汉界"
  },
  {
   "word": "將軍",
   "pinyin": "jiāngjūn",
   "ru": "цзянцзю́нь",
   "file": "audio/zh/jia1ngju1n.mp3",
-  "note": ""
+  "note": "",
+  "tts": "将军。"
  },
  {
   "word": "橘中秘",
   "pinyin": "jú zhōng mì",
   "ru": "цзюй чжун ми",
   "file": "audio/zh/ju2-zho1ng-mi4.mp3",
-  "note": ""
+  "note": "",
+  "tts": "橘中秘"
  },
  {
   "word": "炮二平五",
   "pinyin": "pào èr píng wǔ",
   "ru": "пао эр пин у",
   "file": "audio/zh/pa4o-e4r-pi2ng-wu3.mp3",
-  "note": ""
+  "note": "",
+  "tts": "炮二平五"
  },
  {
   "word": "三步不出車",
   "pinyin": "sān bù bù chū jū",
   "ru": "сань бу бу чу цзюй",
   "file": "audio/zh/sa1n-bu4-bu4-chu1-ju1.mp3",
-  "note": ""
+  "note": "",
+  "tts": "三步不出居"
  },
  {
   "word": "一車十子寒",
   "pinyin": "yī jū shí zǐ hán",
   "ru": "и цзюй ши цзы хань",
   "file": "audio/zh/yi1-ju1-shi2-zi3-ha2n.mp3",
-  "note": ""
+  "note": "",
+  "tts": "一居十子寒"
  },
  {
   "word": "仕四進五",
   "pinyin": "shì sì jìn wǔ",
   "ru": "ши сы цзинь у",
   "file": "audio/zh/shi4-si4-ji4n-wu3.mp3",
-  "note": ""
+  "note": "",
+  "tts": "仕四进五"
  },
  {
   "word": "仙人指路",
   "pinyin": "xiān rén zhǐ lù",
   "ru": "сянь жэнь чжи лу",
   "file": "audio/zh/xia1n-re2n-zhi3-lu4.mp3",
-  "note": ""
+  "note": "",
+  "tts": "仙人指路"
  },
  {
   "word": "兵七進一",
   "pinyin": "bīng qī jìn yī",
   "ru": "бин ци цзинь и",
   "file": "audio/zh/bi1ng-qi1-ji4n-yi1.mp3",
-  "note": ""
+  "note": "",
+  "tts": "兵七进一"
  },
  {
   "word": "四面楚歌",
   "pinyin": "sì miàn chǔ gē",
   "ru": "сы мянь чу гэ",
   "file": "audio/zh/si4-mia4n-chu3-ge1.mp3",
-  "note": ""
+  "note": "",
+  "tts": "四面楚歌"
  },
  {
   "word": "塞象眼",
   "pinyin": "sāi xiàng yǎn",
   "ru": "сай сян янь",
   "file": "audio/zh/sa1i-xia4ng-ya3n.mp3",
-  "note": ""
+  "note": "",
+  "tts": "腮象眼"
  },
  {
   "word": "屏風馬",
   "pinyin": "píng fēng mǎ",
   "ru": "пин фэн ма",
   "file": "audio/zh/pi2ng-fe1ng-ma3.mp3",
-  "note": ""
+  "note": "",
+  "tts": "平风马"
  },
  {
   "word": "巡河車",
   "pinyin": "xún hé jū",
   "ru": "сюнь хэ цзюй",
   "file": "audio/zh/xu2n-he2-ju1.mp3",
-  "note": ""
+  "note": "",
+  "tts": "巡河居"
  },
  {
   "word": "挂角馬",
   "pinyin": "guà jiǎo mǎ",
   "ru": "гуа цзяо ма",
   "file": "audio/zh/gua4-jia3o-ma3.mp3",
-  "note": ""
+  "note": "",
+  "tts": "挂角马"
  },
  {
   "word": "炮五進四",
   "pinyin": "pào wǔ jìn sì",
   "ru": "пао у цзинь сы",
   "file": "audio/zh/pa4o-wu3-ji4n-si4.mp3",
-  "note": ""
+  "note": "",
+  "tts": "炮五进四"
  },
  {
   "word": "炮架",
   "pinyin": "pào jià",
   "ru": "пао цзя",
   "file": "audio/zh/pa4o-jia4.mp3",
-  "note": ""
+  "note": "",
+  "tts": "炮架。"
  },
  {
   "word": "當頭炮",
   "pinyin": "dāng tóu pào",
   "ru": "дан тоу пао",
   "file": "audio/zh/da1ng-to2u-pa4o.mp3",
-  "note": ""
+  "note": "",
+  "tts": "当头炮"
  },
  {
   "word": "白臉將",
   "pinyin": "bái liǎn jiàng",
   "ru": "бай лянь цзян",
   "file": "audio/zh/ba2i-lia3n-jia4ng.mp3",
-  "note": ""
+  "note": "",
+  "tts": "白脸匠"
  },
  {
   "word": "相三進五",
   "pinyin": "xiàng sān jìn wǔ",
   "ru": "сян сань цзинь у",
   "file": "audio/zh/xia4ng-sa1n-ji4n-wu3.mp3",
-  "note": ""
+  "note": "",
+  "tts": "象三进五"
  },
  {
   "word": "破釜沉舟",
   "pinyin": "pò fǔ chén zhōu",
   "ru": "по фу чэнь чжоу",
   "file": "audio/zh/po4-fu3-che2n-zho1u.mp3",
-  "note": ""
+  "note": "",
+  "tts": "破釜沉舟"
  },
  {
   "word": "老兵",
   "pinyin": "lǎo bīng",
   "ru": "лао бин",
   "file": "audio/zh/la3o-bi1ng.mp3",
-  "note": ""
+  "note": "",
+  "tts": "老兵。"
  },
  {
   "word": "背水一戰",
   "pinyin": "bèi shuǐ yī zhàn",
   "ru": "бэй шуй и чжань",
   "file": "audio/zh/be4i-shui3-yi1-zha4n.mp3",
-  "note": ""
+  "note": "",
+  "tts": "背水一战"
  },
  {
   "word": "臥槽馬",
   "pinyin": "wò cáo mǎ",
   "ru": "во цао ма",
   "file": "audio/zh/wo4-ca2o-ma3.mp3",
-  "note": ""
+  "note": "",
+  "tts": "卧槽马"
  },
  {
   "word": "蹩馬腿",
   "pinyin": "bié mǎ tuǐ",
   "ru": "бе ма туй",
   "file": "audio/zh/bie2-ma3-tui3.mp3",
-  "note": ""
+  "note": "",
+  "tts": "蹩马腿"
  },
  {
   "word": "車一平二",
   "pinyin": "jū yī píng èr",
   "ru": "цзюй и пин эр",
   "file": "audio/zh/ju1-yi1-pi2ng-e4r.mp3",
-  "note": ""
+  "note": "",
+  "tts": "居一平二"
  },
  {
   "word": "過河卒子",
   "pinyin": "guò hé zú zǐ",
   "ru": "го хэ цзу цзы",
   "file": "audio/zh/guo4-he2-zu2-zi3.mp3",
-  "note": ""
+  "note": "",
+  "tts": "过河卒子"
  },
  {
   "word": "重炮",
   "pinyin": "chóng pào",
   "ru": "чун пао",
   "file": "audio/zh/cho2ng-pa4o.mp3",
-  "note": "重 здесь chóng — «двойной»"
+  "note": "重 здесь chóng — «двойной»",
+  "tts": "虫炮。"
  },
  {
   "word": "飛相局",
   "pinyin": "fēi xiàng jú",
   "ru": "фэй сян цзюй",
   "file": "audio/zh/fe1i-xia4ng-ju2.mp3",
-  "note": ""
+  "note": "",
+  "tts": "飞象局"
  },
  {
   "word": "馬二進三",
   "pinyin": "mǎ èr jìn sān",
   "ru": "ма эр цзинь сань",
   "file": "audio/zh/ma3-e4r-ji4n-sa1n.mp3",
-  "note": ""
+  "note": "",
+  "tts": "马二进三"
  },
  {
   "word": "馬八進七",
   "pinyin": "mǎ bā jìn qī",
   "ru": "ма ба цзинь ци",
   "file": "audio/zh/ma3-ba1-ji4n-qi1.mp3",
-  "note": ""
+  "note": "",
+  "tts": "马八进七"
  },
  {
   "word": "馬後炮",
   "pinyin": "mǎ hòu pào",
   "ru": "ма хоу пао",
   "file": "audio/zh/ma3-ho4u-pa4o.mp3",
-  "note": ""
+  "note": "",
+  "tts": "马后炮"
  },
  {
   "word": "帥",
   "pinyin": "shuài",
   "ru": "шуай",
   "file": "audio/zh/shua4i.mp3",
-  "note": ""
+  "note": "",
+  "tts": "帅。"
  },
  {
   "word": "將",
   "pinyin": "jiàng",
   "ru": "цзян",
   "file": "audio/zh/jia4ng.mp3",
-  "note": ""
+  "note": "",
+  "tts": "匠。"
  },
  {
   "word": "仕",
   "pinyin": "shì",
   "ru": "ши",
   "file": "audio/zh/shi4.mp3",
-  "note": ""
+  "note": "",
+  "tts": "是。"
  },
  {
   "word": "士",
   "pinyin": "shì",
   "ru": "ши",
   "file": "audio/zh/shi4.mp3",
-  "note": ""
+  "note": "",
+  "tts": "是。"
  },
  {
   "word": "相",
   "pinyin": "xiàng",
   "ru": "сян",
   "file": "audio/zh/xia4ng.mp3",
-  "note": ""
+  "note": "",
+  "tts": "向。"
  },
  {
   "word": "象",
   "pinyin": "xiàng",
   "ru": "сян",
   "file": "audio/zh/xia4ng.mp3",
-  "note": ""
+  "note": "",
+  "tts": "向。"
  },
  {
   "word": "傌",
   "pinyin": "mǎ",
   "ru": "ма",
   "file": "audio/zh/ma3.mp3",
-  "note": ""
+  "note": "",
+  "tts": "马。"
  },
  {
   "word": "馬",
   "pinyin": "mǎ",
   "ru": "ма",
   "file": "audio/zh/ma3.mp3",
-  "note": ""
+  "note": "",
+  "tts": "马。"
  },
  {
   "word": "俥",
   "pinyin": "jū",
   "ru": "цзюй",
   "file": "audio/zh/ju1.mp3",
-  "note": "в шахматах читается jū"
+  "note": "в шахматах читается jū",
+  "tts": "居。"
  },
  {
   "word": "車",
   "pinyin": "jū",
   "ru": "цзюй",
   "file": "audio/zh/ju1.mp3",
-  "note": "в шахматах читается jū, а не chē"
+  "note": "в шахматах читается jū, а не chē",
+  "tts": "居。"
  },
  {
   "word": "炮",
   "pinyin": "pào",
   "ru": "пао",
   "file": "audio/zh/pa4o.mp3",
-  "note": ""
+  "note": "",
+  "tts": "泡。"
  },
  {
   "word": "砲",
   "pinyin": "pào",
   "ru": "пао",
   "file": "audio/zh/pa4o.mp3",
-  "note": ""
+  "note": "",
+  "tts": "泡。"
  },
  {
   "word": "兵",
   "pinyin": "bīng",
   "ru": "бин",
   "file": "audio/zh/bi1ng.mp3",
-  "note": ""
+  "note": "",
+  "tts": "兵。"
  },
  {
   "word": "卒",
   "pinyin": "zú",
   "ru": "цзу",
   "file": "audio/zh/zu2.mp3",
-  "note": ""
+  "note": "",
+  "tts": "足。"
  },
  {
   "word": "進",
   "pinyin": "jìn",
   "ru": "цзинь",
   "file": "audio/zh/ji4n.mp3",
-  "note": ""
+  "note": "",
+  "tts": "进。"
  },
  {
   "word": "退",
   "pinyin": "tuì",
   "ru": "туй",
   "file": "audio/zh/tui4.mp3",
-  "note": ""
+  "note": "",
+  "tts": "退。"
  },
  {
   "word": "平",
   "pinyin": "píng",
   "ru": "пин",
   "file": "audio/zh/pi2ng.mp3",
-  "note": ""
+  "note": "",
+  "tts": "平。"
  },
  {
   "word": "火",
   "pinyin": "huǒ",
   "ru": "хо",
   "file": "audio/zh/huo3.mp3",
-  "note": ""
+  "note": "",
+  "tts": "火。"
  },
  {
   "word": "石",
   "pinyin": "shí",
   "ru": "ши",
   "file": "audio/zh/shi2.mp3",
-  "note": ""
+  "note": "",
+  "tts": "十。"
  },
  {
   "word": "包",
   "pinyin": "bāo",
   "ru": "бао",
   "file": "audio/zh/ba1o.mp3",
-  "note": ""
+  "note": "",
+  "tts": "包。"
  },
  {
   "word": "巾",
   "pinyin": "jīn",
   "ru": "цзинь",
   "file": "audio/zh/ji1n.mp3",
-  "note": ""
+  "note": "",
+  "tts": "金。"
  },
  {
   "word": "寸",
   "pinyin": "cùn",
   "ru": "цунь",
   "file": "audio/zh/cu4n.mp3",
-  "note": ""
+  "note": "",
+  "tts": "寸。"
  },
  {
   "word": "目",
   "pinyin": "mù",
   "ru": "му",
   "file": "audio/zh/mu4.mp3",
-  "note": ""
+  "note": "",
+  "tts": "木。"
  },
  {
   "word": "木",
   "pinyin": "mù",
   "ru": "му",
   "file": "audio/zh/mu4.mp3",
-  "note": ""
+  "note": "",
+  "tts": "木。"
  },
  {
   "word": "人",
   "pinyin": "rén",
   "ru": "жэнь",
   "file": "audio/zh/re2n.mp3",
-  "note": ""
+  "note": "",
+  "tts": "人。"
  },
  {
   "word": "亻",
   "pinyin": "rén",
   "ru": "жэнь",
   "file": "audio/zh/re2n.mp3",
-  "note": "ключ «человек», читают как 人"
+  "note": "ключ «человек», читают как 人",
+  "tts": "人。"
  },
  {
   "word": "田",
   "pinyin": "tián",
   "ru": "тянь",
   "file": "audio/zh/tia2n.mp3",
-  "note": ""
+  "note": "",
+  "tts": "田。"
  },
  {
   "word": "日",
   "pinyin": "rì",
   "ru": "жи",
   "file": "audio/zh/ri4.mp3",
-  "note": ""
+  "note": "",
+  "tts": "日。"
  },
  {
   "word": "土",
   "pinyin": "tǔ",
   "ru": "ту",
   "file": "audio/zh/tu3.mp3",
-  "note": ""
+  "note": "",
+  "tts": "土。"
  },
  {
   "word": "斤",
   "pinyin": "jīn",
   "ru": "цзинь",
   "file": "audio/zh/ji1n.mp3",
-  "note": ""
+  "note": "",
+  "tts": "金。"
  },
  {
   "word": "廾",
   "pinyin": "gǒng",
   "ru": "гун",
   "file": "audio/zh/go3ng.mp3",
-  "note": ""
+  "note": "",
+  "tts": "拱。"
  },
  {
   "word": "灬",
   "pinyin": "huǒ",
   "ru": "хо",
   "file": "audio/zh/huo3.mp3",
-  "note": "ключ «огонь» (четыре точки)"
+  "note": "ключ «огонь» (четыре точки)",
+  "tts": "火。"
  },
  {
   "word": "豕",
   "pinyin": "shǐ",
   "ru": "ши",
   "file": "audio/zh/shi3.mp3",
-  "note": ""
+  "note": "",
+  "tts": "史。"
  },
  {
   "word": "丨",
   "pinyin": "gǔn",
   "ru": "гунь",
   "file": "audio/zh/gu3n.mp3",
-  "note": "вертикальная черта, обычно не озвучивают"
+  "note": "вертикальная черта, обычно не озвучивают",
+  "tts": "滚。"
  },
  {
   "word": "人人",
   "pinyin": "rén rén",
   "ru": "жэнь жэнь",
   "file": "audio/zh/re2n-re2n.mp3",
-  "note": ""
+  "note": "",
+  "tts": "人人。"
  },
  {
   "word": "當頭炮 對 屏風馬",
   "pinyin": "dāng tóu pào duì píng fēng mǎ",
   "ru": "дан тоу пао дуй пин фэн ма",
   "file": "audio/zh/da1ng-to2u-pa4o-dui4-pi2ng-fe1ng-ma3.mp3",
-  "note": ""
+  "note": "",
+  "tts": "当头炮对平风马"
  }
 ]
