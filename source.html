@@ -27,7 +27,8 @@ a{color:var(--red2)}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
 .facts b{display:block;font:700 30px Rubik,sans-serif;color:#fff}
 .facts span{font-size:14px;color:#ffd9c0}
-nav.scroll{position:sticky;top:0;z-index:5;background:light-dark(#fffdf8ee,#16110eee);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap;overflow-x:auto}
+.navbar{position:sticky;top:0;z-index:5;background:light-dark(#fffdf8ee,#16110eee);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;align-items:center}
+nav.scroll{flex:1;min-width:0;display:flex;gap:4px;padding:8px 8px 8px max(5vw,16px);white-space:nowrap;overflow-x:auto}
 nav.scroll a{flex:none;padding:8px 12px;border-radius:20px;color:var(--ink);text-decoration:none;font-size:15px}
 nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--band)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
@@ -133,8 +134,11 @@ td.g .y{color:#b0700f}
 .say:hover::after,.say:focus-visible::after,.say.on::after{opacity:1}
 @media(hover:none){.say::after{opacity:.75}}
 .say.on{color:#e0a12b}
-.secplay{vertical-align:middle;margin-left:12px;width:40px;height:40px;min-width:40px;min-height:40px;border-radius:50%;padding:0;display:inline-grid;place-items:center;background:var(--red);color:#fff;border:2px solid #e0a12b}
-.secplay svg{width:16px;height:16px;fill:#fff}
+h2:has(.secplay){position:relative}
+.secplay{position:absolute;left:-80px;top:50%;transform:translateY(-50%);width:56px;height:56px;min-width:56px;min-height:56px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--red);color:#fff;border:2px solid #e0a12b;box-shadow:0 4px 14px #0003}
+.secplay svg{width:22px;height:22px;fill:#fff}
+.secplay:hover{transform:translateY(-50%) scale(1.06)}
+@media (max-width:1380px){h2:has(.secplay){padding-left:64px}.secplay{left:0;width:48px;height:48px;min-width:48px;min-height:48px}.secplay svg{width:19px;height:19px}}
 .aud{position:fixed;z-index:9;top:6px;right:max(16px,2vw);display:flex;align-items:center;gap:8px;padding:4px 14px 4px 6px;border-radius:40px;background:#2a0909f2;border:1px solid #9b3b2e;color:#fff1e0;box-shadow:0 6px 20px #0005;max-width:calc(100vw - 32px)}
 .aud button{min-width:40px;min-height:40px;width:40px;padding:0;border-radius:50%;background:transparent;color:#ffd7a8;border:1px solid #9b3b2e;display:grid;place-items:center}
 .aud .pp{width:46px;height:46px}
@@ -145,7 +149,13 @@ td.g .y{color:#b0700f}
 .aud input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#e0a12b var(--p),#5a2a1e var(--p))}
 .aud input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#f3c24f;border:2px solid #9e1b1b}
 .aud input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#f3c24f;border:2px solid #9e1b1b}
-@media(min-width:901px){nav.scroll{padding-right:400px}}
+@media(min-width:901px){.aud{position:static;flex:none;background:none;border:0;box-shadow:none;border-radius:0;padding:4px max(5vw,16px) 4px 8px;color:var(--ink)}
+.aud button:not(.pp){border:0;color:var(--ink);background:transparent}
+.aud button:not(.pp):hover{background:var(--band)}
+.aud .pp{width:42px;height:42px;min-width:42px;min-height:42px}
+.aud .ainfo span{color:var(--soft)}
+.aud input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#e0a12b var(--p),var(--line) var(--p))}
+.aud input::-moz-range-track{background:linear-gradient(90deg,#e0a12b var(--p),var(--line) var(--p))}}
 @media(max-width:900px){.aud{top:auto;bottom:12px;left:50%;right:auto;transform:translateX(-50%);display:none}.aud.on{display:flex}.aud .ainfo{width:auto;flex:1}}
 footer{background:#2a1a14;color:#e9d9c6;font-size:15px}
 footer a{color:#ffc39a}
@@ -175,15 +185,17 @@ footer a{color:#ffc39a}
  </div>
 </header>
 
+<div class="navbar">
+<nav class="scroll" aria-label="Разделы">
+ <a href="#armies">Две армии</a><a href="#board">Доска</a><a href="#pieces">Фигуры</a><a href="#win">Шах и мат</a><a href="#opening">Начало партии</a><a href="#threats">Угрозы и ответы</a><a href="#strategy">Стратегия</a><a href="#play">Игра</a><a href="#sheet">Шпаргалка</a>
+</nav>
 <div class="aud" id="aud" role="region" aria-label="Озвучка">
  <button id="aprev" aria-label="Предыдущий раздел"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
  <button class="pp" id="aplay" aria-label="Слушать"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
  <button id="anext" aria-label="Следующий раздел"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
  <div class="ainfo"><span id="alabel">Озвучка учебника</span><input id="aseek" type="range" min="0" max="1000" value="0" aria-label="Перемотка"></div>
 </div>
-<nav class="scroll" aria-label="Разделы">
- <a href="#armies">Две армии</a><a href="#board">Доска</a><a href="#pieces">Фигуры</a><a href="#win">Шах и мат</a><a href="#opening">Начало партии</a><a href="#threats">Угрозы и ответы</a><a href="#strategy">Стратегия</a><a href="#play">Игра</a><a href="#sheet">Шпаргалка</a>
-</nav>
+</div>
 
 <section class="band" id="history">
  <div class="wrap two">
