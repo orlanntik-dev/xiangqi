@@ -73,7 +73,7 @@ const steps = `## Пошагово: от текста до звука на са�
 
 1. Откройте ElevenLabs, свой голос, модель **Eleven Multilingual v2** (для русского текста). Китайские слова — иначе, см. заметку «Китайские слова Сянци».
 2. Скопируйте текст куска из блока ниже (ударения уже стоят), озвучьте, скачайте MP3.
-3. Назовите файл ровно как написано над текстом, например \`xq-history-01.mp3\`.
+3. Назовите файл ровно как в блоке «Файл» (кнопка копирования справа), расширение .mp3 ElevenLabs добавит сам, например \`xq-history-01\`.
 4. Откройте https://github.com/orlanntik-dev/xiangqi/tree/main/audio/ru → **Add file → Upload files**, перетащите MP3, нажмите **Commit changes**.
 5. Через 1–2 минуты сайт https://orlanntik-dev.github.io/xiangqi/ обновится: плеер сам возьмёт ваш голос вместо голоса браузера.
 6. Китайские слова — так же, но в папку \`audio/zh\` (список в заметке «Китайские слова Сянци»).
@@ -85,7 +85,7 @@ let md = props('Сянци') + `\n# Список озвучки Сянци\n\nК
 let cur = '';
 for (const c of chunks) {
   if (c.section !== cur) { cur = c.section; md += `\n### ${c.sectionTitle}\n`; }
-  md += `\n**${c.id}.mp3** · ${c.status}\n\n\`\`\`\n${c.speak}\n\`\`\`\n`;
+  md += `\n**Файл** · ${c.status}\n\n\`\`\`\n${c.id}\n\`\`\`\n\n**Текст**\n\n\`\`\`\n${c.speak}\n\`\`\`\n`;
 }
 fs.writeFileSync(rel('voice/Список озвучки Сянци.md'), md);
 
