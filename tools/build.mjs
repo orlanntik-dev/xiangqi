@@ -1,0 +1,95 @@
+// Сборка учебника: source.html -> index.html (сайт), xiangqi-uchebnik.html (один файл),
+// voice/list.json и заметки озвучки. Запуск: npm run build
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import puppeteer from 'puppeteer-core';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rel = p => path.join(root, p);
+const CHROME = process.env.CHROME || [
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome', '/usr/bin/chromium'
+].find(p => fs.existsSync(p));
+if (!CHROME) throw new Error('Не найден Chrome: укажите путь в переменной CHROME');
+
+const BANNER = '<noscript><div style="background:#e0a12b;color:#1e1712;padding:12px 16px;font:600 16px Inter,system-ui,sans-serif;text-align:center">Это режим предпросмотра: доски показаны как картинки, а ходить фигурами и играть нельзя. Откройте файл в браузере (Safari, Chrome, Яндекс), чтобы всё ожило.</div></noscript>';
+
+// 1. Пререндер: доски и карточки видны даже там, где скрипты не работают
+const browser = await puppeteer.launch({executablePath: CHROME, headless: true, args: ['--no-sandbox']});
+const page = await browser.newPage();
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+await page.setViewport({width: 1300, height: 1000});
+await page.emulateMediaFeatures([{name: 'prefers-reduced-motion', value: 'reduce'}]);
+await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch (e) {} });
+await page.goto('file://' + rel('source.html'), {waitUntil: 'load'});
+await new Promise(r => setTimeout(r, 1500));
+const voice = await page.evaluate(() => window.XQ_VOICE);
+let html = '<!DOCTYPE html>\n' + await page.evaluate(() => document.documentElement.outerHTML);
+await browser.close();
+if (errors.length) throw new Error('Ошибки на странице: ' + errors.join('; '));
+html = html.replace('<body>', '<body>\n' + BANNER);
+fs.writeFileSync(rel('index.html'), html);
+
+// 2. Один файл: шрифты внутрь
+const fontsCss = fs.readFileSync(rel('fonts/fonts.css'), 'utf8').replace(/url\(([^)]+\.woff2)\)/g,
+  (m, f) => 'url(data:font/woff2;base64,' + fs.readFileSync(rel('fonts/' + f)).toString('base64') + ')');
+fs.writeFileSync(rel('xiangqi-uchebnik.html'), html.replace('<link rel="stylesheet" href="fonts/fonts.css">', '<style>' + fontsCss + '</style>'));
+
+// 3. Озвучка
+const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+const stress = JSON.parse(fs.readFileSync(rel('tools/stress.json'), 'utf8'));
+const LET = {A: 'а', B: 'бэ', C: 'цэ', D: 'дэ', E: 'е', F: 'эф', G: 'жэ', H: 'аш', I: 'и'};
+const NUM = ['', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять', 'десять'];
+function speak(t) {
+  t = t.replace(/(^|[^A-Za-z])([A-I])(10|[1-9])(?![0-9])/g, (m, a, l, n) => a + LET[l] + '-' + NUM[+n]);
+  t = t.replace(/(^|[\s(/–-])([A-I])(?=[\s)/–,.;:]|$)/g, (m, a, l) => a + LET[l]);
+  t = t.replace(/\s*→\s*/g, ' на ').replace(/≈/g, 'примерно');
+  for (const [w, s] of stress) t = t.replace(new RegExp('(^|[^А-Яа-яЁё])' + w + '(?![А-Яа-яЁё])', 'g'), '$1' + s);
+  return t.replace(/\s+/g, ' ').trim();
+}
+const voicedPath = rel('voice/voiced.json');
+const voiced = fs.existsSync(voicedPath) ? JSON.parse(fs.readFileSync(voicedPath, 'utf8')) : {};
+const chunks = [];
+for (const s of voice) for (const c of s.chunks) {
+  const sp = speak(c.text), h = sha(c.text), file = 'audio/ru/' + c.id + '.mp3';
+  const has = fs.existsSync(rel(file));
+  if (has && !voiced[c.id]) voiced[c.id] = {sha256: h, voiced: new Date().toISOString().slice(0, 10)};
+  const status = !has ? 'новый' : voiced[c.id].sha256 === h ? 'озвучен' : 'изменён';
+  chunks.push({id: c.id, section: s.id, sectionTitle: s.title, file, status, chars: sp.length, sha256: h, text: c.text, speak: sp});
+}
+const zh = JSON.parse(fs.readFileSync(rel('tools/zh-words.json'), 'utf8')).map(w => ({...w, status: fs.existsSync(rel(w.file)) ? 'озвучен' : 'новый'}));
+fs.writeFileSync(voicedPath, JSON.stringify(voiced, null, 1));
+fs.writeFileSync(rel('voice/list.json'), JSON.stringify({schema: 1, chunks, zh}, null, 1));
+
+const d = new Date(), p2 = n => String(n).padStart(2, '0');
+const stamp = `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${String(d.getFullYear()).slice(2)} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const day = `${p2(d.getDate())}.${p2(d.getMonth() + 1)}`;
+const props = tag => `---\ntags:\n  - ${tag}\nДата создания: ${stamp}\nДата актуальности: ${stamp}\nАктуальность: На проверке\nРазобрано: false\nАвтор: Анна\n---\n`;
+const todo = chunks.filter(c => c.status !== 'озвучен'), credits = todo.reduce((a, c) => a + c.chars, 0);
+const steps = `## Пошагово: от текста до звука на сайте
+
+1. Откройте ElevenLabs, свой голос, модель **Eleven Multilingual v2**.
+2. Скопируйте текст куска из блока ниже (ударения уже стоят), озвучьте, скачайте MP3.
+3. Назовите файл ровно как написано над текстом, например \`xq-history-01.mp3\`.
+4. Откройте https://github.com/orlanntik-dev/xiangqi/tree/main/audio/ru → **Add file → Upload files**, перетащите MP3, нажмите **Commit changes**.
+5. Через 1–2 минуты сайт https://orlanntik-dev.github.io/xiangqi/ обновится: плеер сам возьмёт ваш голос вместо голоса браузера.
+6. Китайские слова — так же, но в папку \`audio/zh\` (список в заметке «Китайские слова Сянци»).
+
+Если текст в учебнике поменяется, сборка пометит кусок «изменён»: его нужно перезаписать под тем же именем.
+`;
+let md = props('Сянци') + `\n# Список озвучки Сянци\n\nК озвучке ${todo.length} кусков из ${chunks.length}, около ${credits} кредитов (1 кредит на знак).\n\n` + steps + '\n## Сейчас\n\n| Кусок | Раздел | Знаков | Статус |\n|---|---|---|---|\n' +
+  chunks.map(c => `| ${c.id} | ${c.sectionTitle} | ${c.chars} | ${c.status} |`).join('\n') + '\n\n## Тексты\n';
+let cur = '';
+for (const c of chunks) {
+  if (c.section !== cur) { cur = c.section; md += `\n### ${c.sectionTitle}\n`; }
+  md += `\n**${c.id}.mp3** · ${c.status}\n\n\`\`\`\n${c.speak}\n\`\`\`\n`;
+}
+fs.writeFileSync(rel('voice/Список озвучки Сянци.md'), md);
+
+let zmd = props('Сянци') + `\n# Китайские слова Сянци\n\nДля значка «?» у китайских слов. Озвучьте тем же голосом в Multilingual v2: в поле текста вставьте иероглифы (колонка «Текст для ElevenLabs»). Если звучит не так, попробуйте пиньинь. Сначала проверьте 2–3 слова: у клона русского голоса китайский может звучать с акцентом.\n\nПапка: \`audio/zh\` в репозитории, имя файла из колонки «Файл». Одинаковые по звучанию знаки (仕 и 士, 相 и 象) используют один файл.\n\n| Слово | Пиньинь | По-русски | Текст для ElevenLabs | Файл | Заметка | Статус |\n|---|---|---|---|---|---|---|\n` +
+  zh.map(w => `| ${w.word} | ${w.pinyin} | ${w.ru} | ${w.word.replace(/[亻灬]/g, m => ({'亻': '人', '灬': '火'})[m])} | ${path.basename(w.file)} | ${w.note || ''} | ${w.status} |`).join('\n') + '\n';
+fs.writeFileSync(rel('voice/Китайские слова Сянци.md'), zmd);
+console.log(`Готово: index.html, xiangqi-uchebnik.html, ${chunks.length} кусков (${todo.length} к озвучке, ~${credits} кредитов), ${zh.length} китайских слов.`);
