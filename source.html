@@ -849,8 +849,16 @@ function sayZh(elx){
  try{zhAudio&&zhAudio.pause()}catch(e){}
  const tts=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance([...w].map(c=>ALIAS[c]||c).join(''));u.lang='zh-CN';if(zhVoice)u.voice=zhVoice;u.rate=.8;u.onend=off;u.onerror=off;speechSynthesis.speak(u)}catch(e){off()}};
  const s=slug(w);if(!s){tts();return}
- zhAudio=new Audio('audio/zh/'+s+'.mp3');zhAudio.onended=off;zhAudio.onerror=tts;zhAudio.play().catch(tts);
+ const ctx=zhCtx();if(!ctx){zhAudio=new Audio('audio/zh/'+s+'.mp3');zhAudio.onended=off;zhAudio.onerror=tts;zhAudio.play().catch(tts);return}
+ zhBuf(s).then(buf=>{if(curEl!==elx)return;ctx.resume().then(()=>{const src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.onended=off;zhAudio={pause:()=>{try{src.stop()}catch(e){}}};src.start(ctx.currentTime+.05)})}).catch(tts);
 }
+// Safari глотает первый короткий звук, пока просыпается аудиовыход: будим его заранее и держим звуки готовыми.
+let zhAC=null;const zhCache={};
+function zhCtx(){if(zhAC)return zhAC;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;zhAC=new A();return zhAC}
+function zhBuf(s){return zhCache[s]||(zhCache[s]=fetch('audio/zh/'+s+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>zhCtx().decodeAudioData(a,ok,no))).catch(e=>{delete zhCache[s];throw e}))}
+const zhWake=e=>{const c=zhCtx();if(!c)return;if(c.state!=='running'){c.resume();const b=c.createBuffer(1,1,22050),n=c.createBufferSource();n.buffer=b;n.connect(c.destination);n.start(0)}const t=e.target.closest&&e.target.closest('.say');if(t){const s=slug(t.textContent.trim());if(s)zhBuf(s).catch(()=>{})}};
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,zhWake,{capture:true,passive:true}));
+document.addEventListener('pointerover',e=>{const t=e.target.closest&&e.target.closest('.say');if(t&&zhAC){const s=slug(t.textContent.trim());if(s)zhBuf(s).catch(()=>{})}},{passive:true});
 window.sayZh=sayZh;
 function wrapCJK(root){
  const skip=n=>n.closest('svg,script,style,button,.coin,.gl,.zones i,nav,.say,.aud,td.g');
