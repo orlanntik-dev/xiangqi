@@ -38,6 +38,22 @@ const fontsCss = fs.readFileSync(rel('fonts/fonts.css'), 'utf8').replace(/url\((
   (m, f) => 'url(data:font/woff2;base64,' + fs.readFileSync(rel('fonts/' + f)).toString('base64') + ')');
 fs.writeFileSync(rel('xiangqi-uchebnik.html'), html.replace('<link rel="stylesheet" href="fonts/fonts.css">', '<style>' + fontsCss + '</style>'));
 
+// 3. Финальные версии: со звуком (все MP3 внутри) и без звука (без плеера, ▶ и «?»)
+const one = html.replace('<link rel="stylesheet" href="fonts/fonts.css">', '<style>' + fontsCss + '</style>');
+const au = {};
+for (const d of ['ru', 'zh']) for (const f of fs.readdirSync(rel('audio/' + d))) if (f.endsWith('.mp3'))
+  au['audio/' + d + '/' + f] = 'data:audio/mpeg;base64,' + fs.readFileSync(rel('audio/' + d + '/' + f)).toString('base64');
+fs.mkdirSync(rel('dist'), {recursive: true});
+fs.writeFileSync(rel('dist/Сянци за один вечер — со звуком.html'), one.replace('</head>', '<script>window.XQ_AUDIO=' + JSON.stringify(au) + '</script>\n</head>'));
+const mute = one
+  .replace(/<div class="aud" id="aud"[\s\S]*?<\/div>\s*<\/div>\s*(<\/div>)/, '$1')
+  .replace(/<button class="secplay"[\s\S]*?<\/button>/g, '')
+  .replace(/<span class="say"[^>]*>([^<]*)<\/span>/g, '$1')
+  .replace(/<span class="([^"]*?)\s*\bsay\b([^"]*)"([^>]*)>/g, (m, a, b, rest) => `<span class="${(a + b).trim()}"${rest.replace(/\s(tabindex|role|title)="[^"]*"/g, '')}>`)
+  .replace('</head>', '<script>window.XQ_MUTE=1</script>\n<style>.aud,.secplay{display:none!important}h2:has(.secplay){padding-left:0}</style>\n</head>');
+fs.writeFileSync(rel('dist/Сянци за один вечер — без звука.html'), mute);
+
+
 // 3. Озвучка
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 const stress = JSON.parse(fs.readFileSync(rel('tools/stress.json'), 'utf8'));
