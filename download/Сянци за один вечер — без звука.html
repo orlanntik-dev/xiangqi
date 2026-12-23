@@ -251,6 +251,7 @@ td.g .y{color:#b0700f}
 @media(prefers-reduced-motion:reduce){.show *,.veil{animation:none!important}}
 .coached-brief .cap{min-height:7.5em}
 .tutor p{margin:0 0 6px;font-size:16px}
+.rep{margin-top:16px;font-size:16px}.rep summary{cursor:pointer;font-weight:600;padding:10px 0}.rep ul{padding-left:20px;margin:0}.rep li{margin-bottom:6px}
 .coached .cap{min-height:15.5em}
 #learn .turn span.on{background:var(--band)}
 @media(max-width:860px){#learn .two{gap:12px}#learn .turn{display:none}.tutor{margin-top:0}}
@@ -521,6 +522,16 @@ footer a{color:#ffc39a}
     <div class="turn"><span data-g="t0" class="on"><i class="coin y">帥</i>Жёлтые</span><span data-g="t1"><i class="coin w">將</i>Белые</span></div>
     <div class="note tutor" aria-live="polite"><h3 data-g="head"><i class="coin y">帥</i><span>Ходят жёлтые</span></h3><div data-g="say"><h4>Чем пойти</h4><ul class="coach"><li class="move">Пойти может любая фигура жёлтых. Нажмите на неё, и доска покажет все её ходы.</li><li class="info">Для первого хода хороши пушка H3 → E3, конь H1 → G3 или солдат C4 → C5.</li></ul></div></div>
     <div class="tb"><button data-g="undo">Отменить ход</button><button data-g="new">Начать сначала</button></div>
+    <details class="rep"><summary>Правила о повторах ходов</summary>
+     <p>Позиция считается той же, если фигуры стоят так же и ходит та же сторона. На второй раз доска предупредит, на третий вступают правила. Они действуют и в «Игре вдвоём», и против компьютера.</p>
+     <ul>
+      <li><b>Вечный шах запрещён.</b> Если каждый ваш ход в серии был шахом, нужно сходить иначе, даже если шахи давали разные фигуры с разных точек.</li>
+      <li><b>Вечное преследование запрещено.</b> Нельзя без конца нападать на одну и ту же фигуру без защиты. Ладья не считается защищённой, если на неё нападает конь или пушка.</li>
+      <li><b>Преследовать можно</b> генералом и солдатом. Можно нападать на солдата, который не перешёл реку, на защищённую фигуру, на разные фигуры по очереди и предлагать размен одинаковых фигур.</li>
+      <li><b>Ничья</b>, если повтор ничего не нарушает или обе стороны нарушают одинаково.</li>
+      <li><b>Шах строже преследования.</b> Если один вечно шахует, а другой вечно преследует, сойти с повтора должен тот, кто шахует.</li>
+     </ul>
+    </details>
    </div>
   </div>
  </div>
@@ -891,18 +902,58 @@ const captures=(b,s)=>allMoves(b,s).filter(([,t])=>b[t]);
 const guard=(b,a,t)=>{const n=moved(b,a,t);return mine(n,sideOf(b[t])).find(i=>legal(n,i,t))??-1};
 const screenOf=(b,f,t)=>{const st=f%9===t%9?9*Math.sign(t-f):Math.sign(t-f);for(let i=f+st;i!==t;i+=st)if(b[i])return i;return -1};
 const via=(b,f,t)=>kind(b[f])===5&&b[t]?' через опору '+nm(screenOf(b,f,t)):'';
-// вечный шах: та же позиция с шахом в третий раз
 const posKey=(b,t)=>b.join(',')+'|'+t;
-function endless(hist,b,turn,f,t){const nb=moved(b,f,t),opp=1-turn;if(!inCheck(nb,opp))return false;const k=posKey(nb,opp);return hist.filter(h=>h.key===k&&h.check).length>=2}
-const ENDLESS='Это повтор позиции с шахом в третий раз. Вечный шах запрещён.';
+/* Повторы по правилам Азиатской федерации сянци:
+   вечный шах и вечное преследование запрещены, нарушитель обязан сходить иначе; если нарушают обе стороны
+   одинаково или никто, третье повторение позиции — ничья. Вечный шах тяжелее преследования.
+   Преследование — каждый ход серии заново нападает на одну и ту же фигуру без защиты. Не считаются:
+   нападение генерала или солдата, нападение на солдата до реки, на защищённую фигуру (ладья от коня и пушки
+   защищённой не считается), предложение размена одинаковых фигур, нападение на разные фигуры. */
+function preys(b,f,t){
+ const s=sideOf(b[f]),n=moved(b,f,t),out=[];
+ for(const a of mine(n,s)){const k=kind(n[a]);if(k===0||k===6)continue;
+  for(const q of targets(n,a)){const c=n[q],v=kind(c);
+   if(!c||(v===6&&(s?q>=45:q<45)))continue;
+   if(legal(b,a===t?f:a,q))continue;// нападала и до хода
+   if(v===k&&legal(n,q,a))continue;
+   if(!(v===4&&(k===3||k===5))&&guard(n,a,q)>=0)continue;
+   out.push(q)}}
+ return out}
+// как сторона s вела себя в серии ходов: 2 — вечный шах, 1 — вечное преследование, 0 — ничего запрещённого
+function habit(run,s){
+ let ids=run[0].b.map((c,i)=>c?i:-1),same=null,checks=true;
+ for(const {b,mv:[f,t]} of run){
+  ids=moved(ids,f,t).map(x=>x===''?-1:x);
+  if(sideOf(b[f])!==s)continue;
+  checks=checks&&inCheck(moved(b,f,t),1-s);
+  const now=new Set(preys(b,f,t).map(q=>ids[q]));
+  same=same?new Set([...same].filter(x=>now.has(x))):now}
+ return checks?{level:2}:same&&same.size===1?{level:1,prey:kind(run[0].b[[...same][0]])}:{level:0}}
+// повторяет ли ход позицию: {n — который раз, who — нарушитель или -1, level, prey, banned, draw}
+function repeats(hist,b,turn,f,t){
+ if(b[t]||!hist.length)return null;
+ const k=posKey(moved(b,f,t),1-turn),at=hist.map((h,i)=>h.key===k?i+1:-1).filter(i=>i>0);
+ if(posKey(hist[0].b,hist[0].turn)===k)at.unshift(0);
+ if(!at.length)return null;
+ const n=at.length+1,run=[...hist.slice(at[Math.max(0,at.length-2)]),{b,mv:[f,t]}],H=[habit(run,0),habit(run,1)];
+ const who=H[0].level===H[1].level?-1:H[0].level>H[1].level?0:1,bad=H[Math.max(0,who)];
+ return {n,who,level:who<0?0:bad.level,prey:bad.prey,banned:n>2&&who===turn,draw:n>2&&who<0}}
+const banned=(hist,b,turn,f,t)=>!!repeats(hist,b,turn,f,t)?.banned;
+const sin=r=>r.level===2?'вечный шах':'вечное преследование '+GEN[r.prey];
+const banText=r=>r.level===2?'Это вечный шах: позиция повторится в третий раз, и каждый ход серии был шахом. По правилам нужно сходить иначе.':'Это вечное преследование: позиция повторится в третий раз, и каждый ход серии нападал на '+ACC[r.prey]+' без надёжной защиты. По правилам нужно сходить иначе.';
+const DRAW3='Ничья: позиция повторилась в третий раз, и никто не нарушил правил о повторах.';
+// предупреждение после хода, если позиция уже повторялась
+const repeatNote=r=>!r||r.draw?'':r.who<0?'Позиция повторилась во второй раз. Если повторится ещё раз, будет ничья.':'Позиция повторилась: '+WHO[r.who]+' ведут '+sin(r)+'. '+(r.n>2?'Сейчас они обязаны':'Третий раз так нельзя, им придётся')+' сходить иначе.';
+const lastRepeat=hist=>{const h=hist[hist.length-1];return h?repeats(hist.slice(0,-1),h.b,h.turn,...h.mv):null};
+const forced=s=>'Все оставшиеся ходы '+WHOSE[s]+' продолжают запрещённый повтор, а сходить иначе нельзя. По правилам это поражение. Победили '+WHO[1-s]+'.';
 
 function rule(b,i){const s=sideOf(b[i]),over=s?i>=45:i<45;return ['Ходит на одну точку по прямой и не выходит из дворца.','Ходит на одну точку по диагонали и не выходит из дворца.','Прыгает ровно на две точки по диагонали. Точка посередине («глаз») должна быть пуста, реку слон не переходит.','Шаг по прямой, затем шаг по диагонали наружу. Если точка первого шага («нога») занята, прыгать туда нельзя.','Идёт по прямой на любое расстояние, пока путь свободен.','Ходит по прямой, как ладья, а бьёт только прыжком через одну фигуру.',over?'Он за рекой: шагает на одну точку вперёд или вбок.':'До реки шагает только вперёд на одну точку.'][kind(b[i])]}
 
 // все стороны, куда фигура может и не может пойти: [{a:стрелка,n:сторона,to:[точки],x:пояснение}]
-function ways(b,i,ok=(f,t)=>legal(b,f,t)){
+function ways(b,i,ok=(f,t)=>legal(b,f,t),ban=()=>''){
  const s=sideOf(b[i]),k=kind(b[i]),x=i%9,y=Math.floor(i/9),fw=s?1:-1;
  const at=(dx,dy)=>{const u=x+dx,v=y+dy;return u<0||u>8||v<0||v>9?-1:v*9+u};
- const deny=t=>legal(b,i,t)?ENDLESS:why(b,i,t);
+ const deny=t=>ok(i,t)?'':legal(b,i,t)?ban(i,t):why(b,i,t);
  const take=t=>'взять '+acc(b,t)+via(b,i,t);
  const list=ts=>{const go=ts.filter(t=>!b[t]),hit=ts.filter(t=>b[t]);
   const run=go.length>2&&go.every((t,j)=>!j||t-go[j-1]===go[1]-go[0]);
@@ -1362,6 +1413,7 @@ const myTurn=()=>!vs||G.turn===G.me;
 try{const s=JSON.parse(localStorage.getItem(store)||'null');G=s&&Array.isArray(s.b)&&s.b.length===90?s:fresh()}catch(e){G=fresh()}
 const save=()=>{try{localStorage.setItem(store,JSON.stringify(G))}catch(e){}};
 function status(extra){
+ if(extra==null)extra=repeatNote(lastRepeat(G.hist));
  for(const s of [0,1]){$('t'+s).classList.toggle('on',!G.over&&G.turn===s);if(vs)$('t'+s).querySelector('.who').textContent=s===G.me?'вы':'компьютер'}
  if(G.over){st.innerHTML='<b>'+esc(G.over)+'</b>';return}
  const ch=inCheck(G.b,G.turn);
@@ -1380,7 +1432,7 @@ function click(i){
  if(c&&sideOf(c)===G.turn){sel=i;const tg=targets(G.b,i).filter(t=>!perpetual(i,t));render({sel:i,targets:tg});status(names[kind(c)]+' на '+nm(i)+': '+(tg.length?'ходов '+tg.length+'.':'ходов нет.'));return}
  if(sel===null){status(c?'Это фигура соперника. Сейчас ход '+sideName(G.turn).toLowerCase()+'х.':'Сначала выберите свою фигуру.');return}
  if(!legal(G.b,sel,i)){const w=why(G.b,sel,i);status('Нельзя: '+w);if(/Нога/.test(w))quip(Q.leg);else if(/Глаз/.test(w))quip(Q.eye);else if(/лицом/.test(w))quip(Q.face);return}
- if(perpetual(sel,i)){status('Нельзя: это повтор позиции с шахом в третий раз. Вечный шах запрещён, выберите другой ход.');return}
+ if(perpetual(sel,i)){status('Нельзя. '+banText(repeats(G.hist,G.b,G.turn,sel,i)));return}
  play(sel,i);
 }
 function play(f,i){
@@ -1389,12 +1441,14 @@ function play(f,i){
  G.hist.push({b:b0,turn:G.turn,mv:[f,i],cap,k:kind(b0[f]),check,key:posKey(nb,opp)});
  G.b=nb;G.turn=opp;
  if(!allMoves(nb,opp).length)G.over=(check?'Мат! ':'Пат: у '+(opp?'белых':'жёлтых')+' нет ни одного хода, а в сянци это поражение. ')+'Победили '+sideName(1-opp).toLowerCase()+'.'+(vs?1-opp===G.me?' Вы выиграли у компьютера!':' Компьютер выиграл. Попробуйте ещё раз.':'');
+ else if(lastRepeat(G.hist)?.draw)G.over=DRAW3;
+ else if(allMoves(nb,opp).every(([f,t])=>perpetual(f,t)))G.over=forced(opp);
  save();
  const k=kind(b0[f]),crossed=k===6&&((G.turn===1?Y(f)===9-5:false)||(opp===1?Y(f)===5&&Y(i)===4:Y(f)===4&&Y(i)===5));
- if(G.over)quip(check?Q.mate:Q.stale);else if(cap&&[4].includes(kind(cap))&&k!==4)quip(Q.big);else if(cap)quip(Q.cap[kind(cap)]);else if(check)quip(Q.check);else if(G.hist.length===1&&f===sq('h3')&&i===sq('e3'))quip(Q.cannon1);else if(k===6&&(opp===1?(Y(f)===5&&Y(i)===4):(Y(f)===4&&Y(i)===5)))quip(Q.river);else if(k===0)quip(Q.king);else qEl.textContent='';
+ if(G.over){if(/^Ничья|повтор/.test(G.over))qEl.textContent='';else quip(check?Q.mate:Q.stale)}else if(cap&&[4].includes(kind(cap))&&k!==4)quip(Q.big);else if(cap)quip(Q.cap[kind(cap)]);else if(check)quip(Q.check);else if(G.hist.length===1&&f===sq('h3')&&i===sq('e3'))quip(Q.cannon1);else if(k===6&&(opp===1?(Y(f)===5&&Y(i)===4):(Y(f)===4&&Y(i)===5)))quip(Q.river);else if(k===0)quip(Q.king);else qEl.textContent='';
  animateMove(gb,b0,f,i,{flip:vs&&G.me===1},()=>{busy=false;render();status();reply()});
 }
-const perpetual=(f,t)=>endless(G.hist,G.b,G.turn,f,t);
+const perpetual=(f,t)=>banned(G.hist,G.b,G.turn,f,t);
 /* ход компьютера: считает Web Worker, а где он недоступен — сама страница */
 let worker=null,job=0,timer=0;
 function stop(){job++;clearTimeout(timer);cancelAnimationFrame(gb._raf);busy=false;sel=null;if(worker&&worker.busy){worker.terminate();worker=null}}
@@ -1457,17 +1511,20 @@ const fresh=()=>({b:initial(),turn:0,hist:[]});
 let G,sel=null,busy=false;
 try{const s=JSON.parse(localStorage.getItem(store)||'null');G=s&&Array.isArray(s.b)&&s.b.length===90&&Array.isArray(s.hist)?s:fresh()}catch(e){G=fresh()}
 const save=()=>{try{localStorage.setItem(store,JSON.stringify(G))}catch(e){}};
-const ok=(f,t)=>legal(G.b,f,t)&&!endless(G.hist,G.b,G.turn,f,t);
+const ok=(f,t)=>legal(G.b,f,t)&&!banned(G.hist,G.b,G.turn,f,t);
+const ban=(f,t)=>banText(repeats(G.hist,G.b,G.turn,f,t));
 const goals=i=>G.b.flatMap((_,t)=>ok(i,t)?[t]:[]);
-const movers=()=>mine(G.b,G.turn).filter(i=>goals(i).length);
+const movers=()=>lastRepeat(G.hist)?.draw?[]:mine(G.b,G.turn).filter(i=>goals(i).length);
 const title=(c,t)=>head.innerHTML=(c?'<i class="coin '+(sideOf(c)?'w':'y')+'">'+c+'</i>':'')+'<span>'+esc(t)+'</span>';
 const king=()=>inCheck(G.b,G.turn)?G.b.indexOf(armies[G.turn][0]):-1;
 function board(o){const last=G.hist[G.hist.length-1];drawBoard(bd,G.b,{trail:last&&sel===null?last.mv:null,check:king(),...o,onClick:click})}
 function idle(extra){
  sel=null;const m=movers(),last=G.hist[G.hist.length-1];board({lit:m,ring:m,dim:.5});
  for(const s of [0,1])$('t'+s).classList.toggle('on',!!m.length&&G.turn===s);
- const past=last?'<h4>Что произошло</h4>'+notesHTML(comment(last.b,...last.mv).slice(0,6)):'';
- if(!m.length){title('','Партия окончена');say.innerHTML=past+'<p>Нажмите «Начать сначала» или отмените ход и попробуйте защититься иначе.</p>';return}
+ const rep=lastRepeat(G.hist),stuck=!m.length&&!rep?.draw&&allMoves(G.b,G.turn).length;
+ const tail=rep?.draw?DRAW3:stuck?forced(G.turn):repeatNote(rep);
+ const past=last?'<h4>Что произошло</h4>'+notesHTML([...comment(last.b,...last.mv).slice(0,tail?4:6),...(tail?[{c:'warn',x:tail}]:[])]):'';
+ if(!m.length){title('','Партия окончена');say.innerHTML=past+'<p>Нажмите «Начать сначала» или отмените ход и попробуйте сыграть иначе.</p>';return}
  title(armies[G.turn][0],'Ходят '+WHO[G.turn]);
  say.innerHTML=(extra?notesHTML([{c:'no',x:extra}]):'')+past+'<h4>Чем пойти</h4>'+notesHTML(turnHint(G.b,G.turn,m,!last));
 }
@@ -1475,9 +1532,9 @@ function choose(i,no){
  sel=i;const c=G.b[i],to=goals(i);
  board({lit:[i,...to],sel:i,targets:to,bad:no!=null?[no]:[],dim:.66});
  title(c,names[kind(c)]+' '+WHOSE[sideOf(c)]+' на '+nm(i));
- const deny=no!=null?notesHTML([{c:'no',x:'На '+nm(no)+' нельзя. '+(legal(G.b,i,no)?ENDLESS:why(G.b,i,no))}]):'';
+ const deny=no!=null?notesHTML([{c:'no',x:'На '+nm(no)+' нельзя. '+(legal(G.b,i,no)?ban(i,no):why(G.b,i,no))}]):'';
  say.innerHTML=deny+'<p>'+esc(rule(G.b,i))+'</p>'+(to.length?'':notesHTML([{c:'warn',x:king()>=0?'Сейчас шах, и эта фигура генералу помочь не может. Выберите другую.':'Сейчас этой фигуре пойти некуда. Выберите другую.'}]))+
-  '<h4>'+(to.length?'Куда может пойти: '+plural(to.length,'ход','хода','ходов'):'Почему нет ходов')+'</h4>'+waysHTML(ways(G.b,i,ok));
+  '<h4>'+(to.length?'Куда может пойти: '+plural(to.length,'ход','хода','ходов'):'Почему нет ходов')+'</h4>'+waysHTML(ways(G.b,i,ok,ban));
 }
 function click(i){
  if(busy)return;
