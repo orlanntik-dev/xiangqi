@@ -157,7 +157,7 @@ h2:has(.secplay){position:relative}
 .aud input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#e0a12b var(--p),var(--line) var(--p))}
 .aud input::-moz-range-track{background:linear-gradient(90deg,#e0a12b var(--p),var(--line) var(--p))}}
 /* backdrop-filter привязал бы fixed-плеер к меню, а не к экрану */
-@media(max-width:900px){.navbar{backdrop-filter:none;background:light-dark(#fffdf8,#16110e)}body:has(.aud.on){padding-bottom:calc(84px + env(safe-area-inset-bottom))}.aud{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);display:none}.aud.on{display:flex}.aud .ainfo{width:auto;flex:1}}
+@media(max-width:900px){.navbar{backdrop-filter:none;background:light-dark(#fffdf8,#16110e)}body:has(.aud.on){padding-bottom:calc(84px + env(safe-area-inset-bottom))}.aud{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);display:none}.aud{background:#2a0909;width:max-content}.aud button{flex:none}.aud.on{display:flex}.aud .ainfo{width:220px;min-width:0;flex:0 1 auto}}
 footer{background:#2a1a14;color:#e9d9c6;font-size:15px}
 footer a{color:#ffc39a}
 @media(max-width:860px){.hero .wrap,.two,.piece{grid-template-columns:minmax(0,1fr)}.facts b{font-size:24px}}
