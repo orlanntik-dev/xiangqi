@@ -258,7 +258,8 @@ h2:has(.secplay){position:relative}
 .aud .ainfo span{color:var(--soft)}
 .aud input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#e0a12b var(--p),var(--line) var(--p))}
 .aud input::-moz-range-track{background:linear-gradient(90deg,#e0a12b var(--p),var(--line) var(--p))}}
-@media(max-width:900px){.aud{top:auto;bottom:12px;left:50%;right:auto;transform:translateX(-50%);display:none}.aud.on{display:flex}.aud .ainfo{width:auto;flex:1}}
+/* backdrop-filter привязал бы fixed-плеер к меню, а не к экрану */
+@media(max-width:900px){.navbar{backdrop-filter:none;background:light-dark(#fffdf8,#16110e)}body:has(.aud.on){padding-bottom:calc(84px + env(safe-area-inset-bottom))}.aud{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);display:none}.aud.on{display:flex}.aud .ainfo{width:auto;flex:1}}
 footer{background:#2a1a14;color:#e9d9c6;font-size:15px}
 footer a{color:#ffc39a}
 @media(max-width:860px){.hero .wrap,.two,.piece{grid-template-columns:minmax(0,1fr)}.facts b{font-size:24px}}
@@ -972,15 +973,32 @@ try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
 let curEl=null,zhAudio=null;
 function sayZh(elx){
  const w=elx.textContent.trim();curEl&&curEl.classList.remove('on');curEl=elx;elx.classList.add('on');
- const off=()=>elx.classList.remove('on');
+ const off=()=>{elx.classList.remove('on');if(curEl===elx)hush(false)};
+ hush(true);
  try{zhAudio&&zhAudio.pause()}catch(e){}
  const tts=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance([...w].map(c=>ALIAS[c]||c).join(''));u.lang='zh-CN';if(zhVoice)u.voice=zhVoice;u.rate=.8;u.onend=off;u.onerror=off;speechSynthesis.speak(u)}catch(e){off()}};
  const s=slug(w);if(!s){tts();return}
  const ctx=zhCtx();if(!ctx){zhAudio=new Audio(AU('audio/zh/'+s+'.mp3'));zhAudio.onended=off;zhAudio.onerror=tts;zhAudio.play().catch(tts);return}
+ if(ctx.state!=='running')ctx.resume().catch(()=>{}); // прямо в нажатии: после загрузки iPhone уже не разрешит
  zhBuf(s).then(buf=>{if(curEl!==elx)return;ctx.resume().then(()=>{const src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.onended=off;zhAudio={pause:()=>{try{src.stop()}catch(e){}}};src.start(ctx.currentTime+.05)})}).catch(tts);
 }
 // Safari глотает первый короткий звук, пока просыпается аудиовыход: будим его заранее и держим звуки готовыми.
 let zhAC=null;const zhCache={};
+// iPhone глушит Web Audio в беззвучном режиме, пока не играет обычный Audio: пока звучит слово, крутим тишину.
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let hushA=null;
+function hush(play){
+ if(!IOS)return;
+ try{
+  if(!play){hushA&&hushA.pause();return}
+  if(!hushA){
+   const n=4000,b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),t=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)};
+   t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);
+   hushA=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));hushA.loop=true;
+  }
+  hushA.play().catch(()=>{});
+ }catch(e){}
+}
 function zhCtx(){if(zhAC)return zhAC;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;zhAC=new A();return zhAC}
 function zhBuf(s){return zhCache[s]||(zhCache[s]=fetch(AU('audio/zh/'+s+'.mp3')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>zhCtx().decodeAudioData(a,ok,no))).catch(e=>{delete zhCache[s];throw e}))}
 const zhWake=e=>{const c=zhCtx();if(!c)return;if(c.state!=='running'){c.resume();const b=c.createBuffer(1,1,22050),n=c.createBufferSource();n.buffer=b;n.connect(c.destination);n.start(0)}const t=e.target.closest&&e.target.closest('.say');if(t){const s=slug(t.textContent.trim());if(s)zhBuf(s).catch(()=>{})}};
