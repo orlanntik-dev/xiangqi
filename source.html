@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Сянци за один вечер</title>
-<meta name="claude:search" content="Мини-учебник китайских шахмат сянци на русском с доской для партии вдвоём. Читатель узнаёт иероглифы жёлтых и белых фигур с анимацией написания, зоны доски, как ходит и о чём «думает» каждая фигура, первые дебюты, угрозы, маты и тактику. Анимированные доски показывают ходы, по фигурам можно щёлкать и пробовать ходы самому. Похоже на интерактивный учебник или иллюстрированный гайд по настольной игре.">
+<meta name="claude:search" content="Мини-учебник китайских шахмат сянци на русском с доской для партии вдвоём и игрой против компьютера. Читатель узнаёт иероглифы жёлтых и белых фигур с анимацией написания, зоны доски, как ходит и о чём «думает» каждая фигура, первые дебюты, угрозы, маты и тактику. Анимированные доски показывают ходы, по фигурам можно щёлкать и пробовать ходы самому. Похоже на интерактивный учебник или иллюстрированный гайд по настольной игре.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fffdf8,#16110e);--ink:light-dark(#1e1712,#f2e9dc);--soft:light-dark(#5b4d40,#c7b8a5);--red:#9e1b1b;--red2:light-dark(#9e1b1b,#e0675b);--wood:#e8c68a;--band:light-dark(#f6ecdb,#231a14);--line:light-dark(#e3d4bb,#3b2e24);--blue:#1d5c8c;--card:light-dark(#ffffff,#1e1712)}
@@ -118,6 +118,13 @@ td.g .y{color:#b0700f}
 .turn .coin{width:40px;height:40px;font-size:21px}
 .quip{font-style:italic;color:#ffc89a;min-height:3.2em;margin:10px 0 0;font-size:16px}
 .game ol{color:#f3dcc4}
+.game button[aria-pressed=true]{background:#e0a12b;color:#2a0909;border-color:#e0a12b}
+.vs{border-top:1px solid #9b3b2e}
+.opts{display:flex;flex-wrap:wrap;gap:12px 32px;margin:0 0 22px}
+.opts div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.opts b{flex:none;margin-right:6px;color:#ffd7a8}
+.turn .who{font-size:14px;opacity:.85}
+@media(max-width:520px){.opts b{flex:1 0 100%}}
 .scroll2{position:relative;border:1px solid #9b3b2e;border-radius:10px;padding:10px 12px;background:#2a0909}
 
 .tb{gap:8px}
@@ -187,7 +194,7 @@ footer a{color:#ffc39a}
 
 <div class="navbar">
 <nav class="scroll" aria-label="Разделы">
- <a href="#armies">Две армии</a><a href="#board">Доска</a><a href="#pieces">Фигуры</a><a href="#win">Шах и мат</a><a href="#opening">Начало партии</a><a href="#threats">Угрозы и ответы</a><a href="#strategy">Стратегия</a><a href="#play">Игра</a><a href="#sheet">Шпаргалка</a>
+ <a href="#armies">Две армии</a><a href="#board">Доска</a><a href="#pieces">Фигуры</a><a href="#win">Шах и мат</a><a href="#opening">Начало партии</a><a href="#threats">Угрозы и ответы</a><a href="#strategy">Стратегия</a><a href="#play">Игра вдвоём</a><a href="#vs">Играть</a><a href="#sheet">Шпаргалка</a>
 </nav>
 <div class="aud" id="aud" role="region" aria-label="Озвучка">
  <button id="aprev" aria-label="Предыдущий раздел"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -358,18 +365,41 @@ footer a{color:#ffc39a}
 
 <section class="band game" id="play">
  <div class="wrap">
-  <h2>Игра: партия вдвоём</h2>
+  <h2>Игра вдвоём</h2>
   <p>Лю Бан против Сян Юя, реванш через двадцать два века. Играйте по очереди на одном экране. Доска знает все правила: ноги коней, глаза слонов, опоры пушек, генералов лицом к лицу, запрет оставлять генерала под ударом, мат, пат (это проигрыш) и запрет вечного шаха. Нажмите на свою фигуру, затем на точку. Если ход запрещён, доска скажет почему.</p>
   <div class="two">
-   <div class="player" id="game"><div class="board"></div></div>
+   <div class="player"><div class="board"></div></div>
    <div>
-    <div class="turn"><span id="tY"><i class="coin y">帥</i>Жёлтые (Хань)</span><span id="tW"><i class="coin w">將</i>Белые (Чу)</span></div>
-    <div class="note" id="gstat" aria-live="polite"><p style="margin:0"></p><p class="quip" id="gquip"></p></div>
-    <div class="tb" style="margin-bottom:16px"><button id="gundo">Отменить ход</button><button id="gnew">Новая партия</button><button id="gdraw">Ничья по согласию</button><button id="gresign">Сдаться</button></div>
+    <div class="turn"><span data-g="t0"><i class="coin y">帥</i>Жёлтые (Хань)</span><span data-g="t1"><i class="coin w">將</i>Белые (Чу)</span></div>
+    <div class="note" data-g="stat" aria-live="polite"><p style="margin:0"></p><p class="quip"></p></div>
+    <div class="tb" style="margin-bottom:16px"><button data-g="undo">Отменить ход</button><button data-g="new">Новая партия</button><button data-g="draw">Ничья по согласию</button><button data-g="resign">Сдаться</button></div>
     <h3>Взятые фигуры</h3>
-    <p id="gcap" style="min-height:1.6em;margin:0 0 14px"></p>
+    <p data-g="cap" style="min-height:1.6em;margin:0 0 14px"></p>
     <h3>Ходы</h3>
-    <div class="scroll2"><ol id="glog" style="max-height:280px;overflow:auto;padding-left:28px;margin:0;font-size:15.5px"></ol></div>
+    <div class="scroll2"><ol data-g="log" style="max-height:280px;overflow:auto;padding-left:28px;margin:0;font-size:15.5px"></ol></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band game vs" id="vs">
+ <div class="wrap">
+  <h2>Играть с компьютером</h2>
+  <p>Соперник думает прямо в вашем браузере, интернет ему не нужен. Правила те же, что в игре вдвоём. Начните с «Новичка»: он часто ошибается.</p>
+  <div class="opts">
+   <div role="group" aria-label="Уровень соперника"><b>Соперник</b><button data-level="0">Новичок</button><button data-level="1">Любитель</button><button data-level="2">Сильный</button></div>
+   <div role="group" aria-label="За кого вы играете"><b>Вы играете</b><button data-side="0">Жёлтыми, ход первый</button><button data-side="1">Белыми</button></div>
+  </div>
+  <div class="two">
+   <div class="player"><div class="board"></div></div>
+   <div>
+    <div class="turn"><span data-g="t0"><i class="coin y">帥</i>Жёлтые<small class="who"></small></span><span data-g="t1"><i class="coin w">將</i>Белые<small class="who"></small></span></div>
+    <div class="note" data-g="stat" aria-live="polite"><p style="margin:0"></p><p class="quip"></p></div>
+    <div class="tb" style="margin-bottom:16px"><button data-g="undo">Отменить ход</button><button data-g="new">Новая партия</button><button data-g="draw">Предложить ничью</button><button data-g="resign">Сдаться</button></div>
+    <h3>Взятые фигуры</h3>
+    <p data-g="cap" style="min-height:1.6em;margin:0 0 14px"></p>
+    <h3>Ходы</h3>
+    <div class="scroll2"><ol data-g="log" style="max-height:280px;overflow:auto;padding-left:28px;margin:0;font-size:15.5px"></ol></div>
    </div>
   </div>
  </div>
@@ -559,6 +589,7 @@ const up=s=>String(s??'').replace(/(^|[^A-Za-z])([a-i])(10|[1-9])(?![0-9])/g,(m,
 const crosses=[19,25,64,70,27,29,31,33,35,54,56,58,60,62];
 
 function drawBoard(host,b,o={}){
+ const X=i=>o.flip?8-i%9:i%9,Y=i=>o.flip?9-Math.floor(i/9):Math.floor(i/9);
  host.replaceChildren();
  const svg=el('svg',{viewBox:'-0.7 -0.7 9.4 10.4',role:'group','aria-label':'Доска сянци'},host);
  el('rect',{x:-.7,y:-.7,width:9.4,height:10.4,rx:.3,fill:'#e8c68a'},svg);
@@ -572,8 +603,8 @@ function drawBoard(host,b,o={}){
  for(const y of [0,7]){L(3,y,5,y+2);L(5,y,3,y+2)}
  for(const i of crosses){const x=X(i),y=Y(i);for(const [sx,sy] of [[1,1],[1,-1],[-1,1],[-1,-1]]){if(x+sx<0||x+sx>8)continue;const p=`M${x+sx*.1} ${y+sy*.28}V${y+sy*.1}H${x+sx*.28}`;el('path',{d:p,stroke:o.marks?'#9e1b1b':'#7a5530','stroke-width':o.marks?.05:.025,fill:'none'},svg)}}
  const tx=el('text',{x:4,y:4.66,'font-size':.42,'text-anchor':'middle',fill:'#6b4a2b','font-family':'Noto Serif TC,serif','font-weight':700,'letter-spacing':'.1'},svg);tx.textContent='楚 河　　 漢 界';
- for(let x=0;x<9;x++){const t=el('text',{x,y:9.62,'font-size':.24,'text-anchor':'middle',fill:'#6b4a2b'},svg);t.textContent='ABCDEFGHI'[x]}
- for(let y=0;y<10;y++){const t=el('text',{x:-.47,y:y+.08,'font-size':.2,'text-anchor':'middle',fill:'#6b4a2b'},svg);t.textContent=10-y}
+ for(let x=0;x<9;x++){const t=el('text',{x,y:9.62,'font-size':.24,'text-anchor':'middle',fill:'#6b4a2b'},svg);t.textContent='ABCDEFGHI'[o.flip?8-x:x]}
+ for(let y=0;y<10;y++){const t=el('text',{x:-.47,y:y+.08,'font-size':.2,'text-anchor':'middle',fill:'#6b4a2b'},svg);t.textContent=o.flip?y+1:10-y}
  for(const [a,c] of o.lines||[]){const p=sq(a),q=sq(c);el('line',{x1:X(p),y1:Y(p),x2:X(q),y2:Y(q),stroke:'#b3261e','stroke-width':.1,'stroke-dasharray':'.2 .1',opacity:.85},svg)}
  for(const s of o.screens||[]){const i=sq(s);el('circle',{cx:X(i),cy:Y(i),r:.52,fill:'none',stroke:'#1d5c8c','stroke-width':.08},svg)}
  if(o.trail){const [f,t]=o.trail;el('line',{x1:X(f),y1:Y(f),x2:X(t),y2:Y(t),stroke:'#b3261e','stroke-width':.07,opacity:.5,'stroke-linecap':'round'},svg);el('circle',{cx:X(f),cy:Y(f),r:.12,fill:'#b3261e',opacity:.5},svg)}
@@ -601,11 +632,12 @@ function drawBoard(host,b,o={}){
 }
 
 function animateMove(host,b,f,t,o,done){
+ const X=i=>o.flip?8-i%9:i%9,Y=i=>o.flip?9-Math.floor(i/9):Math.floor(i/9);
  const {pieces,svg}=drawBoard(host,b,{...o,sel:f,targets:[t]});
  const g=pieces[f],v=pieces[t];if(!g||still()){done();return}
  svg.append(g);if(v)svg.insertBefore(v,g);
  const x0=X(f),y0=Y(f),x1=X(t),y1=Y(t),T=650,T2=v?1300:650;let st=null;
- const dir=v?(sideOf(b[t])?-1:1):0,ex=x1+(x1>=4?1.6:-1.6),ey=y1+dir*-0.4;
+ const dir=v?(sideOf(b[t])^!!o.flip?-1:1):0,ex=x1+(x1>=4?1.6:-1.6),ey=y1+dir*-0.4;
  const step=ts=>{if(st===null)st=ts;const e=ts-st;let k=Math.min(1,e/T);k=k<.5?2*k*k:1-((-2*k+2)**2)/2;g.setAttribute('transform',`translate(${x0+(x1-x0)*k} ${y0+(y1-y0)*k})`);
   if(v&&e>T*.78){const q=Math.min(1,(e-T*.78)/(T2-T*.78)),o=1-(1-q)**3;v.setAttribute('transform',`translate(${x1+(ex-x1)*o} ${y1+(ey-y1)*o-Math.sin(q*Math.PI)*.9}) rotate(${o*200}) scale(${1-o*.35})`);v.setAttribute('opacity',String(1-q*.75))}
   if(e<T2)host._raf=requestAnimationFrame(step);else done()};
@@ -767,12 +799,127 @@ Player(document.getElementById('episodes'),[
 Player(document.getElementById('mates'),mates.map(m=>({label:m.t.split(' · ')[0],frames:stepFrames([m])})),{title:'Четыре мата, которые стоит знать'});
 Player(document.getElementById('tactics'),tactics.map(m=>({label:m.t,frames:stepFrames([m])})),{title:'Тактические приёмы'});
 
+/* ---------- computer opponent ---------- */
+// Самодостаточная функция: её текст целиком уходит в Web Worker, поэтому снаружи она ничего не берёт.
+// Фигура = вид + 1 у жёлтых (внизу), вид + 9 у белых (вверху); виды в том же порядке, что в armies.
+function xqEngine(){
+ const VAL=[0,200,200,400,900,450,100],MATE=30000,N=1<<18;
+ const col=i=>i%9,row=i=>(i/9)|0;
+ const B=new Uint8Array(90),kings=[0,0];
+ // Цена клетки для жёлтых; белым доска перевёрнута
+ const PST=VAL.map((v,k)=>Array.from({length:90},(_,i)=>{
+  const c=Math.abs(4-col(i)),r=9-row(i);let e=0;
+  if(k===0)e=-20*r-(c?5:0);
+  if(k===1)e=r===1?6:0;
+  if(k===2)e=c===0?8:c===4?-8:0;
+  if(k===3)e=(r===0?-20:0)+Math.min(r,7)*6-c*5-(r>8?25:0);
+  if(k===4)e=(r===0&&c===4?-25:0)+(r>4?12:0)+(r===8?10:0)-c*2;
+  if(k===5)e=(c===0&&r<5?18:0)+(r===9?15:0)-(c===4?8:0);
+  if(k===6)e=r<5?(c===0?0:c===4?12:4)+(r-3)*4:r===9?20:80+(4-c)*12+(r-5)*8;
+  return v+e}));
+ const W=Array.from({length:16},(_,p)=>Array.from({length:90},(_,i)=>{const k=(p&7)-1;return k<0?0:p>>3?-PST[k][89-i]:PST[k][i]}));
+ let seed=20260101;const rnd=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return seed|0};
+ const Z1=Array.from({length:16},()=>Int32Array.from({length:90},rnd)),Z2=Array.from({length:16},()=>Int32Array.from({length:90},rnd)),S1=rnd(),S2=rnd();
+ const tL=new Int32Array(N),tM=new Int16Array(N),tS=new Int16Array(N),tD=new Int8Array(N),tF=new Uint8Array(N);
+ let h1=0,h2=0,sc=0,side=0,nodes=0,stop=0,path=[],hist=new Int32Array(8192),kill=[];
+ // Геометрия, посчитанная заранее
+ const on=(x,y)=>x>=0&&x<9&&y>=0&&y<10;
+ const RAY=[],HORSE=[],HFROM=[],ELE=[[],[]],ADV=[[],[]],KING=[[],[]],PAWN=[[],[]];
+ for(let i=0;i<90;i++){const x=col(i),y=row(i);
+  RAY[i]=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>{const r=[];for(let u=x+a,v=y+b;on(u,v);u+=a,v+=b)r.push(v*9+u);return r});
+  HORSE[i]=[];HFROM[i]=[];
+  for(const [a,b] of [[1,2],[-1,2],[1,-2],[-1,-2],[2,1],[2,-1],[-2,1],[-2,-1]])if(on(x+a,y+b)){
+   const t=(y+b)*9+x+a;HORSE[i].push([t,Math.abs(a)===2?i+a/2:i+9*b/2]);
+   HFROM[i].push([t,Math.abs(a)===2?t-a/2:t-9*b/2])}
+  for(const s of [0,1]){const pal=(u,v)=>u>=3&&u<=5&&(s?v>=0&&v<=2:v>=7&&v<=9);
+   ELE[s][i]=[[2,2],[2,-2],[-2,2],[-2,-2]].filter(([a,b])=>on(x+a,y+b)&&(s?y+b<=4:y+b>=5)).map(([a,b])=>[(y+b)*9+x+a,(y+b/2)*9+x+a/2]);
+   ADV[s][i]=[[1,1],[1,-1],[-1,1],[-1,-1]].filter(([a,b])=>pal(x+a,y+b)).map(([a,b])=>(y+b)*9+x+a);
+   KING[s][i]=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>pal(x+a,y+b)).map(([a,b])=>(y+b)*9+x+a);
+   const f=s?1:-1,over=s?y>=5:y<=4;PAWN[s][i]=(over?[[0,f],[1,0],[-1,0]]:[[0,f]]).filter(([a,b])=>on(x+a,y+b)).map(([a,b])=>(y+b)*9+x+a)}
+ }
+ function gen(s,caps){const out=[];const add=(f,t)=>{const c=B[t];if(c?(c>>3)!==s:!caps)out.push(f<<7|t)};
+  for(let f=0;f<90;f++){const p=B[f];if(!p||(p>>3)!==s)continue;
+   switch((p&7)-1){
+    case 0:for(const t of KING[s][f])add(f,t);break;
+    case 1:for(const t of ADV[s][f])add(f,t);break;
+    case 2:for(const [t,e] of ELE[s][f])if(!B[e])add(f,t);break;
+    case 3:for(const [t,l] of HORSE[f])if(!B[l])add(f,t);break;
+    case 4:for(const r of RAY[f])for(const t of r){add(f,t);if(B[t])break}break;
+    case 5:for(const r of RAY[f]){let j=0;for(const t of r){if(!j){if(B[t])j=1;else if(!caps)out.push(f<<7|t)}else if(B[t]){add(f,t);break}}}break;
+    case 6:for(const t of PAWN[s][f])add(f,t);
+   }}
+  return out}
+ function checked(s){const k=kings[s],e=(1-s)<<3;
+  for(const r of RAY[k]){let j=0;for(const t of r){const p=B[t];if(!p)continue;if(!j){if(p===(e|5))return true;if(p===(e|1)&&col(t)===col(k))return true;j=1}else{if(p===(e|6))return true;break}}}
+  for(const [t,l] of HFROM[k])if(B[t]===(e|4)&&!B[l])return true;
+  const f=s?k+9:k-9;// солдат соперника стоит перед генералом или сбоку от него
+  return B[f]===(e|7)||B[k-1]===(e|7)||B[k+1]===(e|7)}
+ function make(m){const f=m>>7,t=m&127,p=B[f],c=B[t];B[t]=p;B[f]=0;if((p&7)===1)kings[p>>3]=t;
+  sc+=W[p][t]-W[p][f]-W[c][t];h1^=Z1[p][f]^Z1[p][t]^S1;h2^=Z2[p][f]^Z2[p][t]^S2;if(c){h1^=Z1[c][t];h2^=Z2[c][t]}side^=1;return c}
+ function undo(m,c){const f=m>>7,t=m&127,p=B[t];B[f]=p;B[t]=c;if((p&7)===1)kings[p>>3]=f;
+  sc-=W[p][t]-W[p][f]-W[c][t];h1^=Z1[p][f]^Z1[p][t]^S1;h2^=Z2[p][f]^Z2[p][t]^S2;if(c){h1^=Z1[c][t];h2^=Z2[c][t]}side^=1}
+ function load(b,s){sc=h1=h2=0;for(let i=0;i<90;i++){const p=B[i]=b[i];if(p){sc+=W[p][i];h1^=Z1[p][i];h2^=Z2[p][i];if((p&7)===1)kings[p>>3]=i}}side=s;if(s){h1^=S1;h2^=S2}}
+ function order(ms,tt,ply){const k=kill[ply]||0,w=m=>{const c=B[m&127];return m===tt?1e9:c?1e8+VAL[(c&7)-1]*16-VAL[(B[m>>7]&7)-1]:m===k?1e7:hist[B[m>>7]*90+(m&127)]};
+  return ms.map(m=>[w(m),m]).sort((a,b)=>b[0]-a[0])}
+ const tick=()=>{if(!(++nodes&1023)&&Date.now()>stop)throw tick};
+ function quiet(a,b,ply){tick();const chk=ply<40&&checked(side);let best=-MATE+ply;
+  if(!chk){best=side?-sc:sc;if(best>=b)return best;if(best>a)a=best}
+  for(const [,m] of order(gen(side,!chk),0,ply)){const s=side,c=make(m);if(checked(s)){undo(m,c);continue}
+   let v;try{v=-quiet(-b,-a,ply+1)}finally{undo(m,c)}
+   if(v>best){best=v;if(v>a)a=v;if(a>=b)break}}
+  return best}
+ function search(d,a,b,ply,nul){
+  if(path.includes(h1))return 0;
+  const chk=checked(side);if(chk&&ply<24)d++;
+  if(d<=0)return quiet(a,b,ply);
+  tick();
+  const slot=h1&(N-1);let tt=0;
+  if(tL[slot]===h2&&tF[slot]){tt=tM[slot];if(tD[slot]>=d){let v=tS[slot];if(v>MATE-500)v-=ply;else if(v<500-MATE)v+=ply;const f=tF[slot];if(f===1||f===2&&v>=b||f===3&&v<=a)return v}}
+  if(nul&&!chk&&d>=3&&(side?-sc:sc)>=b&&b<MATE-500){// пропуск хода: если соперник и так не спасается, глубже не смотрим
+   side^=1;h1^=S1;h2^=S2;let v;try{v=-search(d-3,-b,1-b,ply+1,false)}finally{side^=1;h1^=S1;h2^=S2}if(v>=b&&v<MATE-500)return v}
+  const a0=a;let best=-MATE+ply,bm=0,n=0;path.push(h1);
+  try{for(const [,m] of order(gen(side),tt,ply)){const s=side,c=make(m);if(checked(s)){undo(m,c);continue}
+   n++;let v;
+   try{if(n===1)v=-search(d-1,-b,-a,ply+1,true);
+    else{const r=n>4&&d>=3&&!c&&!chk?1:0;v=-search(d-1-r,-a-1,-a,ply+1,true);if(v>a&&(r||v<b))v=-search(d-1,-b,-a,ply+1,true)}
+   }finally{undo(m,c)}
+   if(v>best){best=v;bm=m;if(v>a)a=v;if(a>=b){if(!c){kill[ply]=m;hist[B[m>>7]*90+(m&127)]+=d*d}break}}}
+  }finally{path.pop()}
+  tL[slot]=h2;tM[slot]=bm;tD[slot]=d;tF[slot]=best>=b?2:best>a0?1:3;tS[slot]=best>MATE-500?best+ply:best<500-MATE?best-ply:best;
+  return best}
+ // {b, turn, moves:[[f,t]], past:[{b,turn}], ply, level} -> {mv, score, depth}
+ function think(q){
+  const L=[{d:2,noise:160,slip:.25,ms:1500},{d:3,noise:40,slip:0,ms:2500},{d:20,noise:0,slip:0,ms:2000}][q.level],open=q.level===2&&q.ply<6;
+  tF.fill(0);hist.fill(0);kill=[];nodes=0;stop=Date.now()+L.ms;
+  const past=q.past.map(p=>{load(p.b,p.turn);return h1});load(q.b,q.turn);path=past;
+  const noise=open?14:L.noise,maxD=open?3:L.d,keep=[B.slice(),side];
+  let list=q.moves.map(([f,t])=>({m:f<<7|t,v:0})),res=list[0],depth=0;
+  for(let d=1;d<=maxD&&list.length>1;d++){
+   const done=[];let a=-MATE-1;
+   try{for(const r of list){const c=make(r.m);let v;
+     try{if(noise||!done.length)v=-search(d-1,-MATE-1,MATE+1,1,true);
+      else{v=-search(d-1,-a-1,-a,1,true);if(v>a)v=-search(d-1,-MATE-1,-a,1,true)}}finally{undo(r.m,c)}
+     done.push({m:r.m,v});if(v>a){a=v;if(!noise)res=done[done.length-1]}}
+   }catch(e){if(e!==tick)throw e;load(...keep);path=past;break}
+   depth=d;done.sort((x,y)=>y.v-x.v);
+   list=done;res=done[0];
+   if(!noise&&Math.abs(res.v)>MATE-500||Date.now()>stop-L.ms/2&&!noise)break}
+  const score=res.v;
+  if(noise&&depth&&score<MATE-500){// слабые уровни ошибаются, но мат в один ход не пропускают
+   const slip=Math.random()<L.slip?350:0,near=list.filter(r=>r.v>=score-noise-slip&&r.v>500-MATE);
+   if(near.length){if(slip)res=near[Math.floor(Math.random()*near.length)];
+    else res=near.map(r=>[r.v+Math.random()*noise,r]).sort((x,y)=>y[0]-x[0])[0][1]}}
+  return {mv:[res.m>>7,res.m&127],score,depth,nodes}}
+ function perft(b,s,d){load(b,s);const go=d=>{if(!d)return 1;let n=0;for(const m of gen(side)){const s=side,c=make(m);if(!checked(s))n+=go(d-1);undo(m,c)}return n};return go(d)}
+ return {think,perft}
+}
+
 /* ---------- game ---------- */
-{
-const gh=document.getElementById('game'),gb=gh.querySelector('.board'),st=document.querySelector('#gstat p'),log=document.getElementById('glog'),capEl=document.getElementById('gcap');
+// vs — партия с компьютером: G.me играет человек, cfg хранит уровень и сторону для следующей партии
+function Game(root,store,vs){
+const $=n=>root.querySelector('[data-g='+n+']'),gb=root.querySelector('.board'),st=$('stat').querySelector('p'),log=$('log'),capEl=$('cap'),qEl=root.querySelector('.quip');
 const sideName=s=>s?'Белые':'Жёлтые';
 let G,sel=null,busy=false;
-const qEl=document.getElementById('gquip');
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const Q={
  start:['Барабаны бьют. Хань и Чу снова у канала Хунгоу.','206 год до н. э. Империя Цинь пала, Сян Юй и Лю Бан делят Поднебесную. Ваш ход.','Сян Юй точит меч, Лю Бан пьёт чай. Начинайте.','По преданию, первый ход всегда за красными. Сегодня красные — жёлтые.'],
@@ -789,46 +936,103 @@ const Q={
  undo:['Время повернулось вспять. Лю Бан тоже иногда передумывал.']
 };
 const quip=a=>{qEl.textContent=pick(a)};
-const fresh=()=>({b:initial(),turn:0,hist:[],over:null});
-try{const s=JSON.parse(localStorage.getItem('xq-game')||'null');G=s&&Array.isArray(s.b)&&s.b.length===90?s:fresh()}catch(e){G=fresh()}
-const save=()=>{try{localStorage.setItem('xq-game',JSON.stringify(G))}catch(e){}};
+const cfg={level:0,side:0};
+if(vs)try{const c=JSON.parse(localStorage.getItem(store+'-cfg')||'null');if(c){cfg.level=[0,1,2].includes(c.level)?c.level:0;cfg.side=c.side===1?1:0}}catch(e){}
+const fresh=()=>({b:initial(),turn:0,hist:[],over:null,...(vs?{me:cfg.side,score:0}:{})});
+const mine=()=>!vs||G.turn===G.me;
+try{const s=JSON.parse(localStorage.getItem(store)||'null');G=s&&Array.isArray(s.b)&&s.b.length===90?s:fresh()}catch(e){G=fresh()}
+const save=()=>{try{localStorage.setItem(store,JSON.stringify(G))}catch(e){}};
 const key=(b,t)=>b.join(',')+'|'+t;
 function status(extra){
- document.getElementById('tY').classList.toggle('on',!G.over&&G.turn===0);document.getElementById('tW').classList.toggle('on',!G.over&&G.turn===1);
+ for(const s of [0,1]){$('t'+s).classList.toggle('on',!G.over&&G.turn===s);if(vs)$('t'+s).querySelector('.who').textContent=s===G.me?'вы':'компьютер'}
  if(G.over){st.innerHTML='<b>'+esc(G.over)+'</b>';return}
  const ch=inCheck(G.b,G.turn);
- st.innerHTML='<b>Ход: '+sideName(G.turn).toLowerCase()+'.</b> '+(ch?'Шах! Сначала спасите генерала. ':'')+esc(extra||'')}
+ if(!mine()){st.innerHTML='<b>Компьютер думает…</b> '+esc(extra||'');return}
+ st.innerHTML='<b>'+(vs?'Ваш ход.':'Ход: '+sideName(G.turn).toLowerCase()+'.')+'</b> '+(ch?'Шах! Сначала спасите генерала. ':'')+esc(extra||'')}
 function render(o={}){
  const last=G.hist[G.hist.length-1];const king=G.b.indexOf(armies[G.turn][0]);
- drawBoard(gb,G.b,{...o,trail:last?last.mv:null,check:!G.over&&inCheck(G.b,G.turn)?king:-1,onClick:click});
+ drawBoard(gb,G.b,{...o,flip:vs&&G.me===1,trail:last?last.mv:null,check:!G.over&&inCheck(G.b,G.turn)?king:-1,onClick:click});
  log.innerHTML=G.hist.map((h,i)=>'<li>'+(i%2?'Белые':'Жёлтые')+': '+esc(names[h.k])+' '+nm(h.mv[0])+' → '+nm(h.mv[1])+(h.cap?' × '+esc(names[kind(h.cap)]):'')+(h.check?', шах':'')+'</li>').join('');
  log.scrollTop=log.scrollHeight;
  capEl.innerHTML=[0,1].map(s=>G.hist.filter(h=>h.cap&&sideOf(h.cap)===s).map(h=>'<i class="coin '+(s?'w':'y')+'" style="display:inline-grid;width:34px;height:34px;font-size:18px;font-style:normal;margin:2px;opacity:.85">'+h.cap+'</i>').join(' ')).filter(Boolean).join(' &nbsp;·&nbsp; ')||'<span style="font:15px Inter,sans-serif;color:var(--soft)">пока никого</span>';
 }
 function click(i){
- if(G.over||busy)return;
+ if(G.over||busy||!mine())return;
  const c=G.b[i];
  if(c&&sideOf(c)===G.turn){sel=i;const tg=targets(G.b,i).filter(t=>!perpetual(i,t));render({sel:i,targets:tg});status(names[kind(c)]+' на '+nm(i)+': '+(tg.length?'ходов '+tg.length+'.':'ходов нет.'));return}
  if(sel===null){status(c?'Это фигура соперника. Сейчас ход '+sideName(G.turn).toLowerCase()+'х.':'Сначала выберите свою фигуру.');return}
  if(!legal(G.b,sel,i)){const w=why(G.b,sel,i);status('Нельзя: '+w);if(/Нога/.test(w))quip(Q.leg);else if(/Глаз/.test(w))quip(Q.eye);else if(/лицом/.test(w))quip(Q.face);return}
  if(perpetual(sel,i)){status('Нельзя: это повтор позиции с шахом в третий раз. Вечный шах запрещён, выберите другой ход.');return}
- const f=sel,b0=G.b;sel=null;busy=true;
+ play(sel,i);
+}
+function play(f,i){
+ const b0=G.b;sel=null;busy=true;
  const cap=b0[i],nb=moved(b0,f,i),opp=1-G.turn,check=inCheck(nb,opp);
  G.hist.push({b:b0,turn:G.turn,mv:[f,i],cap,k:kind(b0[f]),check,key:key(nb,opp)});
  G.b=nb;G.turn=opp;
- if(!allMoves(nb,opp).length)G.over=(check?'Мат! ':'Пат: у '+(opp?'белых':'жёлтых')+' нет ни одного хода, а в сянци это поражение. ')+'Победили '+sideName(1-opp).toLowerCase()+'.';
+ if(!allMoves(nb,opp).length)G.over=(check?'Мат! ':'Пат: у '+(opp?'белых':'жёлтых')+' нет ни одного хода, а в сянци это поражение. ')+'Победили '+sideName(1-opp).toLowerCase()+'.'+(vs?1-opp===G.me?' Вы выиграли у компьютера!':' Компьютер выиграл. Попробуйте ещё раз.':'');
  save();
  const k=kind(b0[f]),crossed=k===6&&((G.turn===1?Y(f)===9-5:false)||(opp===1?Y(f)===5&&Y(i)===4:Y(f)===4&&Y(i)===5));
  if(G.over)quip(check?Q.mate:Q.stale);else if(cap&&[4].includes(kind(cap))&&k!==4)quip(Q.big);else if(cap)quip(Q.cap[kind(cap)]);else if(check)quip(Q.check);else if(G.hist.length===1&&f===sq('h3')&&i===sq('e3'))quip(Q.cannon1);else if(k===6&&(opp===1?(Y(f)===5&&Y(i)===4):(Y(f)===4&&Y(i)===5)))quip(Q.river);else if(k===0)quip(Q.king);else qEl.textContent='';
- animateMove(gb,b0,f,i,{},()=>{busy=false;render();status()});
+ animateMove(gb,b0,f,i,{flip:vs&&G.me===1},()=>{busy=false;render();status();reply()});
 }
 function perpetual(f,t){const nb=moved(G.b,f,t),opp=1-G.turn;if(!inCheck(nb,opp))return false;const k=key(nb,opp);return G.hist.filter(h=>h.key===k&&h.check).length>=2}
-document.getElementById('gundo').onclick=()=>{const h=G.hist.pop();if(!h)return;G.b=h.b;G.turn=h.turn;G.over=null;sel=null;save();render();status('Ход отменён.');quip(Q.undo)};
-document.getElementById('gnew').onclick=()=>{G=fresh();sel=null;save();render();status('Новая партия. Жёлтые начинают.');quip(Q.start)};
-document.getElementById('gdraw').onclick=()=>{if(G.over)return;G.over='Ничья по согласию сторон.';save();render();status()};
-document.getElementById('gresign').onclick=()=>{if(G.over)return;G.over=sideName(G.turn)+' сдались. Победили '+sideName(1-G.turn).toLowerCase()+'.';save();render();status()};
-quip(Q.start);render();status(G.hist.length?'Партия продолжается с того места, где вы остановились.':'Жёлтые начинают. Нажмите на фигуру.');
+/* ход компьютера: считает Web Worker, а где он недоступен — сама страница */
+let worker=null,job=0,timer=0;
+function stop(){job++;clearTimeout(timer);cancelAnimationFrame(gb._raf);busy=false;sel=null;if(worker&&worker.busy){worker.terminate();worker=null}}
+function think(q,done){
+ const inline=()=>{worker=null;setTimeout(()=>done((Game.engine||(Game.engine=xqEngine())).think(q)),30)};
+ if(Game.noWorker){inline();return}
+ let ended=false;const fail=()=>{if(ended)return;ended=true;clearTimeout(timer);Game.noWorker=true;try{worker&&worker.terminate()}catch(e){}inline()};
+ try{
+  if(!worker){const url=URL.createObjectURL(new Blob(['const E=('+xqEngine+')();onmessage=e=>postMessage(E.think(e.data))'],{type:'text/javascript'}));worker=new Worker(url)}
+  worker.busy=true;const w=worker;
+  w.onmessage=e=>{if(ended)return;ended=true;clearTimeout(timer);w.busy=false;done(e.data)};
+  w.onerror=e=>{e.preventDefault();fail()};
+  timer=setTimeout(fail,10000);w.postMessage(q);
+ }catch(e){fail()}
 }
+const code=b=>b.map(c=>c?kind(c)+1+8*sideOf(c):0);
+function reply(){
+ if(!vs||G.over||mine()||busy)return;
+ const id=++job,t0=Date.now(),all=allMoves(G.b,G.turn),ok=all.filter(([f,t])=>!perpetual(f,t));
+ status();
+ think({b:code(G.b),turn:G.turn,moves:ok.length?ok:all,past:G.hist.slice(-40).map(h=>({b:code(h.b),turn:h.turn})),ply:G.hist.length,level:cfg.level},r=>{
+  if(id!==job)return;
+  setTimeout(()=>{if(id!==job)return;G.score=r.score;play(...r.mv)},Math.max(0,500-(Date.now()-t0)));
+ });
+}
+$('undo').onclick=()=>{
+ if(vs&&!G.hist.some(h=>h.turn===G.me)){if(mine())status('Отменять пока нечего.');return}
+ if(!G.hist.length)return;
+ stop();let h;do{h=G.hist.pop();G.b=h.b;G.turn=h.turn}while(vs&&G.turn!==G.me);
+ G.over=null;save();render();status('Ход отменён.');quip(Q.undo)};
+function restart(){stop();G=fresh();save();render();status(vs?'Новая партия.':'Новая партия. Жёлтые начинают.');quip(Q.start);reply()}
+$('new').onclick=restart;
+$('draw').onclick=()=>{
+ if(G.over)return;
+ if(vs){
+  if(!mine()||busy)return;
+  if(G.hist.length<20){status('Компьютер отказался от ничьей: партия только началась.');return}
+  if(G.score>30){status('Компьютер отказался от ничьей: он считает, что стоит лучше.');return}
+ }
+ G.over=vs?'Ничья: компьютер согласился.':'Ничья по согласию сторон.';sel=null;save();render();status()};
+$('resign').onclick=()=>{if(G.over)return;stop();const s=vs?G.me:G.turn;G.over=vs?'Вы сдались. Победил компьютер.':sideName(s)+' сдались. Победили '+sideName(1-s).toLowerCase()+'.';save();render();status()};
+if(vs){
+ const marks=()=>{for(const b of root.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',+b.dataset.level===cfg.level);for(const b of root.querySelectorAll('[data-side]'))b.setAttribute('aria-pressed',+b.dataset.side===cfg.side);try{localStorage.setItem(store+'-cfg',JSON.stringify(cfg))}catch(e){}};
+ root.querySelector('.opts').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.level){cfg.level=+b.dataset.level;marks();if(mine()&&!busy&&!G.over)status('Уровень: '+b.textContent.toLowerCase()+'.');return}
+  cfg.side=+b.dataset.side;marks();
+  if(G.over||!G.hist.some(h=>h.turn===G.me)){if(G.me!==cfg.side||G.over)restart()}
+  else if(G.me!==cfg.side&&mine()&&!busy)status('Сторона сменится в следующей партии. Чтобы начать её сейчас, нажмите «Новая партия».')};
+ marks();
+}
+quip(Q.start);render();status(G.hist.length?'Партия продолжается с того места, где вы остановились.':vs?'Нажмите на свою фигуру, затем на точку.':'Жёлтые начинают. Нажмите на фигуру.');
+reply();
+}
+Game(document.getElementById('play'),'xq-game',false);
+Game(document.getElementById('vs'),'xq-vs',true);
 
 
 document.getElementById('bars').innerHTML=[['Ладья',9],['Пушка',4.5],['Конь',4],['Слон',2],['Советник',2],['Солдат за рекой',2],['Солдат',1]].map(([n,v])=>`<div><span>${n}</span><i style="width:${v/9*100}%"></i><b>${v}</b></div>`).join('');
@@ -903,7 +1107,7 @@ function chunksOf(sec){
  const out=[];for(const t of raw){const l=out.length-1;if(l>=0&&(out[l].length<160||t.length<120)&&out[l].length+t.length<700)out[l]+=' '+t;else out.push(t)}
  return out}
 document.querySelectorAll('.secplay').forEach(x=>x.remove());
-const SEC=[...document.querySelectorAll('section.band[id]:not(#sheet)')].map(s=>({id:s.id,el:s,title:s.querySelector('h2').textContent.trim(),chunks:chunksOf(s)}));
+const SEC=[...document.querySelectorAll('section.band[id]:not(#sheet,#vs)')].map(s=>({id:s.id,el:s,title:s.querySelector('h2').textContent.trim(),chunks:chunksOf(s)}));
 SEC.forEach(s=>s.files=s.chunks.map((_,i)=>'audio/ru/xq-'+s.id+'-'+String(i+1).padStart(2,'0')+'.mp3'));
 window.XQ_VOICE=SEC.map(s=>({id:s.id,title:s.title,chunks:s.chunks.map((t,i)=>({id:'xq-'+s.id+'-'+String(i+1).padStart(2,'0'),text:t}))}));
 const aud=document.getElementById('aud'),ap=document.getElementById('aplay'),seek=document.getElementById('aseek'),lab=document.getElementById('alabel');
