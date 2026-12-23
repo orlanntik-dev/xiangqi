@@ -265,7 +265,8 @@ h2:has(.secplay){position:relative}
 .aud .ainfo span{color:var(--soft)}
 .aud input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#e0a12b var(--p),var(--line) var(--p))}
 .aud input::-moz-range-track{background:linear-gradient(90deg,#e0a12b var(--p),var(--line) var(--p))}}
-@media(max-width:900px){.aud{top:auto;bottom:12px;left:50%;right:auto;transform:translateX(-50%);display:none}.aud.on{display:flex}.aud .ainfo{width:auto;flex:1}}
+/* backdrop-filter привязал бы fixed-плеер к меню, а не к экрану */
+@media(max-width:900px){.navbar{backdrop-filter:none;background:light-dark(#fffdf8,#16110e)}body:has(.aud.on){padding-bottom:calc(84px + env(safe-area-inset-bottom))}.aud{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);display:none}.aud{background:#2a0909;width:max-content}.aud button{flex:none}.aud.on{display:flex}.aud .ainfo{width:220px;min-width:0;flex:0 1 auto}}
 footer{background:#2a1a14;color:#e9d9c6;font-size:15px}
 footer a{color:#ffc39a}
 @media(max-width:860px){.hero .wrap,.two,.piece{grid-template-columns:minmax(0,1fr)}.facts b{font-size:24px}}
@@ -1163,6 +1164,8 @@ document.getElementById('bars').innerHTML=[['Ладья',9],['Пушка',4.5],[
 const sheet=[['на 1 по прямой во дворце','так же, как ходит','диагонали, выход из дворца, «лицом к лицу»'],['на 1 по диагонали во дворце','так же, как ходит','прямые ходы, выход из дворца'],['ровно на 2 по диагонали','так же, как ходит','через занятый «глаз», через реку'],['буквой 日: прямо, затем диагональ','так же, как ходит','если занята «нога»'],['по прямой на любое расстояние','первую чужую фигуру на линии','прыгать'],['как ладья','только прыжком через одну фигуру','брать без опоры или через две'],['вперёд на 1; за рекой ещё вбок','так же, как ходит','назад; вбок до реки']];
 document.getElementById('sheetrows').innerHTML=sheet.map((s,i)=>`<tr><td>${names[i]}</td><td class="g"><span class="y">${armies[0][i]}</span> · ${armies[1][i]}</td><td>${s[0]}</td><td>${s[1]}</td><td>${s[2]}</td></tr>`).join('');
 /* ---------- pronunciation ---------- */
+// iPhone: звук слышен и при выключенном звонке
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 const AU=p=>(window.XQ_AUDIO&&window.XQ_AUDIO[p])||p;
 if(!window.XQ_MUTE){
 const PY={"象棋":"xiàngqí","楚河":"chǔ hé","漢界":"hàn jiè","楚河 漢界":"chǔ hé hàn jiè","將軍":"jiāngjūn","橘中秘":"jú zhōng mì","炮二平五":"pào èr píng wǔ","三步不出車":"sān bù bù chū jū","一車十子寒":"yī jū shí zǐ hán","仕四進五":"shì sì jìn wǔ","仙人指路":"xiān rén zhǐ lù","兵七進一":"bīng qī jìn yī","四面楚歌":"sì miàn chǔ gē","塞象眼":"sāi xiàng yǎn","屏風馬":"píng fēng mǎ","巡河車":"xún hé jū","挂角馬":"guà jiǎo mǎ","炮五進四":"pào wǔ jìn sì","炮架":"pào jià","當頭炮":"dāng tóu pào","白臉將":"bái liǎn jiàng","相三進五":"xiàng sān jìn wǔ","破釜沉舟":"pò fǔ chén zhōu","老兵":"lǎo bīng","背水一戰":"bèi shuǐ yī zhàn","臥槽馬":"wò cáo mǎ","蹩馬腿":"bié mǎ tuǐ","車一平二":"jū yī píng èr","過河卒子":"guò hé zú zǐ","重炮":"chóng pào","飛相局":"fēi xiàng jú","馬二進三":"mǎ èr jìn sān","馬八進七":"mǎ bā jìn qī","馬後炮":"mǎ hòu pào","帥":"shuài","將":"jiàng","仕":"shì","士":"shì","相":"xiàng","象":"xiàng","傌":"mǎ","馬":"mǎ","俥":"jū","車":"jū","炮":"pào","砲":"pào","兵":"bīng","卒":"zú","進":"jìn","退":"tuì","平":"píng","火":"huǒ","石":"shí","包":"bāo","巾":"jīn","寸":"cùn","目":"mù","木":"mù","人":"rén","亻":"rén","田":"tián","日":"rì","土":"tǔ","斤":"jīn","廾":"gǒng","灬":"huǒ","豕":"shǐ","丨":"gǔn","人人":"rén rén","當頭炮 對 屏風馬":"dāng tóu pào duì píng fēng mǎ","仙人指路 ":"xiān rén zhǐ lù"};
@@ -1174,15 +1177,32 @@ try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
 let curEl=null,zhAudio=null;
 function sayZh(elx){
  const w=elx.textContent.trim();curEl&&curEl.classList.remove('on');curEl=elx;elx.classList.add('on');
- const off=()=>elx.classList.remove('on');
+ const off=()=>{elx.classList.remove('on');if(curEl===elx)hush(false)};
+ hush(true);
  try{zhAudio&&zhAudio.pause()}catch(e){}
  const tts=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance([...w].map(c=>ALIAS[c]||c).join(''));u.lang='zh-CN';if(zhVoice)u.voice=zhVoice;u.rate=.8;u.onend=off;u.onerror=off;speechSynthesis.speak(u)}catch(e){off()}};
  const s=slug(w);if(!s){tts();return}
  const ctx=zhCtx();if(!ctx){zhAudio=new Audio(AU('audio/zh/'+s+'.mp3'));zhAudio.onended=off;zhAudio.onerror=tts;zhAudio.play().catch(tts);return}
+ if(ctx.state!=='running')ctx.resume().catch(()=>{}); // прямо в нажатии: после загрузки iPhone уже не разрешит
  zhBuf(s).then(buf=>{if(curEl!==elx)return;ctx.resume().then(()=>{const src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.onended=off;zhAudio={pause:()=>{try{src.stop()}catch(e){}}};src.start(ctx.currentTime+.05)})}).catch(tts);
 }
 // Safari глотает первый короткий звук, пока просыпается аудиовыход: будим его заранее и держим звуки готовыми.
 let zhAC=null;const zhCache={};
+// iPhone глушит Web Audio в беззвучном режиме, пока не играет обычный Audio: пока звучит слово, крутим тишину.
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let hushA=null;
+function hush(play){
+ if(!IOS)return;
+ try{
+  if(!play){hushA&&hushA.pause();return}
+  if(!hushA){
+   const n=4000,b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),t=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)};
+   t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);
+   hushA=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));hushA.loop=true;
+  }
+  hushA.play().catch(()=>{});
+ }catch(e){}
+}
 function zhCtx(){if(zhAC)return zhAC;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;zhAC=new A();return zhAC}
 function zhBuf(s){return zhCache[s]||(zhCache[s]=fetch(AU('audio/zh/'+s+'.mp3')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>zhCtx().decodeAudioData(a,ok,no))).catch(e=>{delete zhCache[s];throw e}))}
 const zhWake=e=>{const c=zhCtx();if(!c)return;if(c.state!=='running'){c.resume();const b=c.createBuffer(1,1,22050),n=c.createBufferSource();n.buffer=b;n.connect(c.destination);n.start(0)}const t=e.target.closest&&e.target.closest('.say');if(t){const s=slug(t.textContent.trim());if(s)zhBuf(s).catch(()=>{})}};
@@ -1245,8 +1265,9 @@ function halt(){token++;try{audio&&audio.pause()}catch(e){}try{speechSynthesis.c
 function playChunk(at=0){
  halt();const my=token;if(ci>=S().chunks.length){nextSec(true);return}
  prog(0);ui();
- const tts=()=>{if(my!==token)return;usingTTS=true;ui();try{const u=new SpeechSynthesisUtterance(S().chunks[ci]);u.lang='ru-RU';const v=speechSynthesis.getVoices().find(v=>/^ru/i.test(v.lang));if(v)u.voice=v;u.onend=()=>{if(my===token&&on){ci++;playChunk()}};speechSynthesis.speak(u)}catch(e){on=false;ui()}};
- audio=new Audio(AU(S().files[ci]));usingTTS=false;
+ const tts=()=>{if(my!==token||!on||usingTTS)return;usingTTS=true;ui();try{const u=new SpeechSynthesisUtterance(S().chunks[ci]);u.lang='ru-RU';const v=speechSynthesis.getVoices().find(v=>/^ru/i.test(v.lang));if(v)u.voice=v;u.onend=()=>{if(my===token&&on){ci++;playChunk()}};speechSynthesis.speak(u)}catch(e){on=false;ui()}};
+ // Один плеер на все куски: iPhone не даёт новому Audio играть без нажатия
+ audio=audio||new Audio();audio.src=AU(S().files[ci]);usingTTS=false;
  audio.ontimeupdate=()=>{if(my===token&&audio.duration)prog(audio.currentTime/audio.duration)};
  audio.onended=()=>{if(my===token&&on){ci++;playChunk()}};
  audio.onerror=tts;
