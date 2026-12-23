@@ -156,6 +156,10 @@ td.g .y{color:#b0700f}
 @media(max-width:520px){.coached .cap{min-height:20em}}
 
 .tb{gap:8px}
+/* кнопки доски по центру, счётчик шагов справа и центр не сдвигает */
+.player .tb{position:relative;justify-content:center}
+.player .cnt{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0}
+@media(max-width:360px){.player .cnt{position:static;transform:none;flex:1 0 100%;text-align:center}}
 .tb .ic{width:44px;padding:0;display:grid;place-items:center;border-radius:50%}
 .tb .ic svg,.aud svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .tb .pp,.aud .pp{width:52px;height:52px;border-radius:50%;background:var(--red);border:2px solid #e0a12b;color:#fff;display:grid;place-items:center;padding:0;box-shadow:0 2px 0 #5a1010}
