@@ -856,6 +856,8 @@ document.getElementById('bars').innerHTML=[['Ладья',9],['Пушка',4.5],[
 const sheet=[['на 1 по прямой во дворце','так же, как ходит','диагонали, выход из дворца, «лицом к лицу»'],['на 1 по диагонали во дворце','так же, как ходит','прямые ходы, выход из дворца'],['ровно на 2 по диагонали','так же, как ходит','через занятый «глаз», через реку'],['буквой 日: прямо, затем диагональ','так же, как ходит','если занята «нога»'],['по прямой на любое расстояние','первую чужую фигуру на линии','прыгать'],['как ладья','только прыжком через одну фигуру','брать без опоры или через две'],['вперёд на 1; за рекой ещё вбок','так же, как ходит','назад; вбок до реки']];
 document.getElementById('sheetrows').innerHTML=sheet.map((s,i)=>`<tr><td>${names[i]}</td><td class="g"><span class="y">${armies[0][i]}</span> · ${armies[1][i]}</td><td>${s[0]}</td><td>${s[1]}</td><td>${s[2]}</td></tr>`).join('');
 /* ---------- pronunciation ---------- */
+// iPhone: звук слышен и при выключенном звонке
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 const AU=p=>(window.XQ_AUDIO&&window.XQ_AUDIO[p])||p;
 if(!window.XQ_MUTE){
 const PY={"象棋":"xiàngqí","楚河":"chǔ hé","漢界":"hàn jiè","楚河 漢界":"chǔ hé hàn jiè","將軍":"jiāngjūn","橘中秘":"jú zhōng mì","炮二平五":"pào èr píng wǔ","三步不出車":"sān bù bù chū jū","一車十子寒":"yī jū shí zǐ hán","仕四進五":"shì sì jìn wǔ","仙人指路":"xiān rén zhǐ lù","兵七進一":"bīng qī jìn yī","四面楚歌":"sì miàn chǔ gē","塞象眼":"sāi xiàng yǎn","屏風馬":"píng fēng mǎ","巡河車":"xún hé jū","挂角馬":"guà jiǎo mǎ","炮五進四":"pào wǔ jìn sì","炮架":"pào jià","當頭炮":"dāng tóu pào","白臉將":"bái liǎn jiàng","相三進五":"xiàng sān jìn wǔ","破釜沉舟":"pò fǔ chén zhōu","老兵":"lǎo bīng","背水一戰":"bèi shuǐ yī zhàn","臥槽馬":"wò cáo mǎ","蹩馬腿":"bié mǎ tuǐ","車一平二":"jū yī píng èr","過河卒子":"guò hé zú zǐ","重炮":"chóng pào","飛相局":"fēi xiàng jú","馬二進三":"mǎ èr jìn sān","馬八進七":"mǎ bā jìn qī","馬後炮":"mǎ hòu pào","帥":"shuài","將":"jiàng","仕":"shì","士":"shì","相":"xiàng","象":"xiàng","傌":"mǎ","馬":"mǎ","俥":"jū","車":"jū","炮":"pào","砲":"pào","兵":"bīng","卒":"zú","進":"jìn","退":"tuì","平":"píng","火":"huǒ","石":"shí","包":"bāo","巾":"jīn","寸":"cùn","目":"mù","木":"mù","人":"rén","亻":"rén","田":"tián","日":"rì","土":"tǔ","斤":"jīn","廾":"gǒng","灬":"huǒ","豕":"shǐ","丨":"gǔn","人人":"rén rén","當頭炮 對 屏風馬":"dāng tóu pào duì píng fēng mǎ","仙人指路 ":"xiān rén zhǐ lù"};
@@ -938,8 +940,9 @@ function halt(){token++;try{audio&&audio.pause()}catch(e){}try{speechSynthesis.c
 function playChunk(at=0){
  halt();const my=token;if(ci>=S().chunks.length){nextSec(true);return}
  prog(0);ui();
- const tts=()=>{if(my!==token)return;usingTTS=true;ui();try{const u=new SpeechSynthesisUtterance(S().chunks[ci]);u.lang='ru-RU';const v=speechSynthesis.getVoices().find(v=>/^ru/i.test(v.lang));if(v)u.voice=v;u.onend=()=>{if(my===token&&on){ci++;playChunk()}};speechSynthesis.speak(u)}catch(e){on=false;ui()}};
- audio=new Audio(AU(S().files[ci]));usingTTS=false;
+ const tts=()=>{if(my!==token||!on||usingTTS)return;usingTTS=true;ui();try{const u=new SpeechSynthesisUtterance(S().chunks[ci]);u.lang='ru-RU';const v=speechSynthesis.getVoices().find(v=>/^ru/i.test(v.lang));if(v)u.voice=v;u.onend=()=>{if(my===token&&on){ci++;playChunk()}};speechSynthesis.speak(u)}catch(e){on=false;ui()}};
+ // Один плеер на все куски: iPhone не даёт новому Audio играть без нажатия
+ audio=audio||new Audio();audio.src=AU(S().files[ci]);usingTTS=false;
  audio.ontimeupdate=()=>{if(my===token&&audio.duration)prog(audio.currentTime/audio.duration)};
  audio.onended=()=>{if(my===token&&on){ci++;playChunk()}};
  audio.onerror=tts;
