@@ -160,6 +160,18 @@ td.g .y{color:#b0700f}
 .rep{margin-top:16px;font-size:16px}.rep summary{cursor:pointer;font-weight:600;padding:10px 0}.rep ul{padding-left:20px;margin:0}.rep li{margin-bottom:6px}
 #learn .turn span.on{background:var(--band)}
 @media(max-width:860px){#learn .two{gap:12px}#learn .turn{display:none}.tutor{margin-top:0}}
+/* телефон: в разделах с игрой всё, что стоит под доской, — по центру, как и сама доска */
+@media(max-width:860px){
+ .turn,.opts,.opts div,:is(#learn,#play,#vs) .two>div>.tb,.tutor h3{justify-content:center}
+ .opts b{text-align:center;margin-right:0}
+ .turn{flex-wrap:wrap;gap:6px}.turn span{white-space:nowrap}
+ :is(#learn,#play,#vs) .two>div>.note,:is(#learn,#play,#vs) .two>div>h3,:is(#learn,#play,#vs) .two>div>[data-g=cap],.rep summary{text-align:center;text-wrap:balance}
+ :is(#learn,#play,#vs) .two>div>[data-g=cap],:is(#learn,#play,#vs) .two>div>.note p{margin-inline:auto!important}
+ :is(#learn,#play,#vs) .two>div>.note{border-left:0;border-top:4px solid var(--red2);border-radius:0 0 8px 8px}
+ :is(#play,#vs) .two>div>.note{border-top-color:#e0a12b}
+ .tutor .coach{width:fit-content;margin-inline:auto;text-align:left;text-wrap:wrap}
+}
+@media(max-width:520px){.turn span{font-size:15px;gap:6px;padding:4px 10px 4px 4px}.turn .coin{width:34px;height:34px;font-size:18px}.turn .who{font-size:12.5px}}
 
 .tb{gap:8px}
 /* кнопки доски по центру, счётчик шагов справа и центр не сдвигает */
